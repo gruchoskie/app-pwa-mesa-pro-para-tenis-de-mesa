@@ -161,6 +161,7 @@ const servidor = http.createServer((req, res) => {
   assert.strictEqual(await p.getByText('Corrida leve').count(), 0); passo('editar treino salvo');
 
   await p.goto(url + '#/exercicios/ex-sq-1');
+  await p.getByRole('link', { name: 'Editar exercício' }).waitFor();
   await p.locator('.mesa svg').waitFor(); passo('desenho na biblioteca');
 
   await contexto.setOffline(true);

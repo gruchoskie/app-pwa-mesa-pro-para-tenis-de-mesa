@@ -4,6 +4,11 @@ import { hoje, dataCurta } from './ui.js';
 export const FORMAS = ['Pix', 'Dinheiro', 'Cartão', 'Transferência', 'Outra'];
 export const ROTULOS = { pago: 'Pago', parcial: 'Pago em parte', isento: 'Isento', atrasado: 'Atrasado', aberto: 'A vencer' };
 
+// [número do dia (0 = domingo), nome], na ordem da semana de trabalho.
+export const DIAS = [[1, 'Segunda'], [2, 'Terça'], [3, 'Quarta'], [4, 'Quinta'], [5, 'Sexta'], [6, 'Sábado'], [0, 'Domingo']];
+export const textoDias = (aluno) => DIAS.filter(([n]) => aluno.diasAula?.includes(n)).map(([, nome]) => nome).join(', ');
+export const temPlano = (aluno) => temMensalidade(aluno) || !!aluno.aulasPorMes || !!aluno.diasAula?.length;
+
 // Aceita "150", "150,00" e "1.200,50". Vazio vira undefined; inválido vira NaN.
 export function lerValor(texto) {
   let t = String(texto ?? '').replace(/R\$|\s/g, '');

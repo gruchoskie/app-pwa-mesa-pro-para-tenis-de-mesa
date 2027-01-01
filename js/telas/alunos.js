@@ -4,6 +4,7 @@ import { listaDoAluno } from './treinos.js';
 import { painelEvolucao } from './evolucao.js';
 import { painelJogos } from './competicoes.js';
 import { painelPagamentos } from './pagamentos.js';
+import { textoDias } from '../financeiro.js';
 
 const MAOS = ['Destro', 'Canhoto'];
 const EMPUNHADURAS = ['Clássica', 'Caneta', 'Outra'];
@@ -104,6 +105,8 @@ export async function telaFicha(id, abaInicial = 'Dados') {
     h('dl', { class: 'cartao' },
       CAMPOS.filter(([k]) => k !== 'nome' && k !== 'restricoes' && aluno[k])
         .map(([k, rotulo]) => [h('dt', {}, rotulo), h('dd', {}, aluno[k])]),
+      aluno.aulasPorMes ? [h('dt', {}, 'Aulas por mês'), h('dd', {}, String(aluno.aulasPorMes))] : null,
+      textoDias(aluno) ? [h('dt', {}, 'Dias de aula'), h('dd', {}, textoDias(aluno))] : null,
       h('dt', {}, 'Cadastrado em'), h('dd', {}, dataBR(aluno.criadoEm)),
     ),
     h('a', { class: 'botao', href: `#/alunos/${id}/editar` }, 'Editar dados'),

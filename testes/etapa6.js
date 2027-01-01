@@ -63,19 +63,43 @@ const servidor = http.createServer((req, res) => {
     await p.getByLabel('Valor mensal').fill(valor);
     await p.getByLabel('Dia do vencimento').fill(dia);
     await p.getByLabel('Primeiro mês').fill(desde);
-    await p.getByRole('button', { name: 'Salvar mensalidade' }).click();
-    await p.getByRole('link', { name: 'Alterar mensalidade' }).waitFor();
+    await p.getByRole('button', { name: 'Salvar', exact: true }).click();
+    await p.getByRole('link', { name: 'Alterar aulas e mensalidade' }).waitFor();
   };
   await definir(ana, '1.200,50', '10', '2027-01');
   await definir(bia, '150', '31', '2027-02');
   assert.strictEqual(await p.locator('.item').count(), 3); // fev, mar e abr
   await p.getByText('venceu 28/02/2027').waitFor(); passo('valor com milhar e vencimento no fim do mês');
 
+  // Aulas e dias: salvam junto com a mensalidade ou sozinhos.
+  await p.goto(url + `#/alunos/${ana}/mensalidade`);
+  await p.getByLabel('Quantas aulas').fill('8');
+  await p.getByLabel('Quarta').check();
+  await p.getByLabel('Segunda').check();
+  await p.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await p.getByText('8 aulas por mês').waitFor();
+  await p.getByText('Segunda, Quarta').waitFor();
+  await p.goto(url + `#/alunos/${ana}`);
+  await p.getByText('Dias de aula').waitFor();
+  const caio = await cadastrar('Caio Sem Mensalidade');
+  await p.goto(url + `#/alunos/${caio}/mensalidade`);
+  await p.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await p.getByText('Preencha as aulas ou a mensalidade.').waitFor();
+  await p.getByLabel('Quantas aulas').fill('4');
+  await p.getByLabel('Sábado').check();
+  await p.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await p.getByText('4 aulas por mês').waitFor();
+  await p.getByText('Mensalidade não definida.').waitFor();
+  await p.goto(url + `#/alunos/${ana}/mensalidade`);
+  assert(await p.getByLabel('Quarta').isChecked());
+  await foto('plano');
+  passo('aulas por mês e dias da semana, com ou sem mensalidade');
+
   await p.goto(url + '#/pagamentos/pix');
   await p.getByLabel('Chave Pix').fill('chave@exemplo.com');
   await p.getByLabel('Nome de quem recebe').fill('Treinador');
   await p.getByRole('button', { name: 'Salvar chave' }).click();
-  await p.getByRole('heading', { name: 'Mesa Pro' }).or(p.getByRole('heading', { name: /Pagamentos|Bia/ })).first().waitFor();
+  await p.getByText('Chave Pix salva.').waitFor();
 
   await p.goto(url + '#/');
   await p.getByText('2 alunos com pagamento atrasado').waitFor();
@@ -114,7 +138,7 @@ const servidor = http.createServer((req, res) => {
   assert.deepStrictEqual(await totais(), ['R$ 1.350,50', 'R$ 1.200,50', 'R$ 150,00', 'R$ 0,00']);
   await foto('pagamentos');
   await p.goto(url + `#/alunos/${ana}/pagamentos`);
-  await p.getByRole('link', { name: 'Alterar mensalidade' }).waitFor();
+  await p.getByRole('link', { name: 'Alterar aulas e mensalidade' }).waitFor();
   await foto('ficha-pagamentos');
   await p.goto(url + `#/pagamentos/${ana}/2027-02`);
   await foto('cobranca');
@@ -127,7 +151,7 @@ const servidor = http.createServer((req, res) => {
   assert(dados.formato === 3 && dados.dados.pagamentos.length === 2 && dados.dados.config[0].chave === 'chave@exemplo.com');
   await p.goto(url + `#/pagamentos/${ana}/2027-03`);
   await p.getByRole('button', { name: 'Desfazer pagamento' }).click();
-  await p.getByRole('link', { name: 'Alterar mensalidade' }).waitFor();
+  await p.getByRole('link', { name: 'Alterar aulas e mensalidade' }).waitFor();
   assert.strictEqual((await ler('pagamentos')).length, 1);
   await p.goto(url + '#/backup');
   await p.locator('input[type=file]').setInputFiles(copia);

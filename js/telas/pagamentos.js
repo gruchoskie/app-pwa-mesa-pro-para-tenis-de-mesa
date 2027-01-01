@@ -3,7 +3,7 @@ import { listar, obter, salvar, excluir } from '../db.js';
 import { telefoneWhats } from '../treino.js';
 import {
   FORMAS, ROTULOS, lerValor, reais, somar, somarMes, mesAtual, nomeDoMes, temMensalidade, idPagamento,
-  situacao, mesesDoAluno, descricao, mensagemCobranca,
+  situacao, mesesDoAluno, descricao, mensagemCobranca, DIAS, textoDias, temPlano,
 } from '../financeiro.js';
 
 const alunosOrdenados = async () => (await listar('alunos')).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
@@ -80,7 +80,10 @@ export async function painelPagamentos(aluno) {
         h('strong', {}, `${reais(aluno.mensalidade)} por mês`),
         h('div', { class: 'suave' }, `Vence no dia ${aluno.diaVencimento}. Cobrança desde ${nomeDoMes(aluno.cobrarDesde)}${aluno.cobrarAte ? ` até ${nomeDoMes(aluno.cobrarAte)}` : ''}.`))
       : h('div', { class: 'vazio' }, 'Mensalidade não definida.'),
-    h('a', { class: 'botao', href: `#/alunos/${aluno.id}/mensalidade` }, temMensalidade(aluno) ? 'Alterar mensalidade' : 'Definir mensalidade'),
+    (aluno.aulasPorMes || aluno.diasAula?.length > 0) && h('div', { class: 'cartao' },
+      aluno.aulasPorMes && h('strong', {}, `${aluno.aulasPorMes} ${aluno.aulasPorMes === 1 ? 'aula' : 'aulas'} por mês`),
+      h('div', { class: 'suave' }, textoDias(aluno) || 'Dias de aula não informados.')),
+    h('a', { class: 'botao', href: `#/alunos/${aluno.id}/mensalidade` }, temPlano(aluno) ? 'Alterar aulas e mensalidade' : 'Definir aulas e mensalidade'),
     h('ul', { class: 'lista' }, meses.map((s) => item(s, maiuscula(nomeDoMes(s.mes))))));
 }
 
@@ -88,30 +91,50 @@ export async function telaMensalidade(alunoId) {
   const aluno = await obter('alunos', alunoId);
   if (!aluno) { location.replace('#/alunos'); return; }
   const destino = `#/alunos/${alunoId}/pagamentos`;
+  const dias = new Set(aluno.diasAula);
   const form = h('form', {
     onsubmit: async (e) => {
       e.preventDefault();
       const d = lerForm(form);
-      const mensalidade = lerValor(d.mensalidade);
-      const diaVencimento = Number(d.diaVencimento);
-      if (!(mensalidade > 0)) { avisar('Informe o valor da mensalidade.'); return; }
-      if (!Number.isInteger(diaVencimento) || diaVencimento < 1 || diaVencimento > 31) { avisar('O dia de vencimento vai de 1 a 31.'); return; }
-      if (!/^\d{4}-\d{2}$/.test(d.cobrarDesde)) { avisar('Informe o primeiro mês de cobrança.'); return; }
-      if (d.cobrarAte && (!/^\d{4}-\d{2}$/.test(d.cobrarAte) || d.cobrarAte < d.cobrarDesde)) { avisar('Confira o último mês de cobrança.'); return; }
+      const aulas = d.aulasPorMes === '' ? undefined : Number(d.aulasPorMes);
+      if (form.elements.aulasPorMes.validity.badInput || (aulas !== undefined && (!Number.isInteger(aulas) || aulas < 1 || aulas > 62))) {
+        avisar('As aulas por mês vão de 1 a 62.');
+        return;
+      }
+      const plano = { aulasPorMes: aulas, diasAula: DIAS.map(([n]) => n).filter((n) => dias.has(n)) };
+      // A mensalidade é opcional para quem nunca teve; para quem tem, não pode ficar em branco.
+      if (d.mensalidade || aluno.mensalidade) {
+        const mensalidade = lerValor(d.mensalidade);
+        const diaVencimento = Number(d.diaVencimento);
+        if (!(mensalidade > 0)) { avisar('Informe o valor da mensalidade.'); return; }
+        if (!Number.isInteger(diaVencimento) || diaVencimento < 1 || diaVencimento > 31) { avisar('O dia de vencimento vai de 1 a 31.'); return; }
+        if (!/^\d{4}-\d{2}$/.test(d.cobrarDesde)) { avisar('Informe o primeiro mês de cobrança.'); return; }
+        if (d.cobrarAte && (!/^\d{4}-\d{2}$/.test(d.cobrarAte) || d.cobrarAte < d.cobrarDesde)) { avisar('Confira o último mês de cobrança.'); return; }
+        Object.assign(plano, { mensalidade, diaVencimento, cobrarDesde: d.cobrarDesde, cobrarAte: d.cobrarAte });
+      } else if (!aulas && !plano.diasAula.length) {
+        avisar('Preencha as aulas ou a mensalidade.');
+        return;
+      }
       form.querySelector('[type=submit]').disabled = true;
       // Relê o aluno para não desfazer uma edição feita enquanto esta tela estava aberta.
-      await salvar('alunos', { ...(await obter('alunos', alunoId)), mensalidade, diaVencimento, cobrarDesde: d.cobrarDesde, cobrarAte: d.cobrarAte });
-      avisar('Mensalidade salva.');
+      await salvar('alunos', { ...(await obter('alunos', alunoId)), ...plano });
+      avisar('Dados salvos.');
       location.replace(destino);
     },
   },
+    h('h2', {}, 'Aulas'),
+    campo(['aulasPorMes', 'Quantas aulas por mês', 'number', { min: 1, max: 62, inputmode: 'numeric' }], aluno.aulasPorMes ?? ''),
+    h('fieldset', {}, h('legend', {}, 'Dias de aula'), DIAS.map(([n, nome]) => h('label', { class: 'marcar' },
+      h('input', { type: 'checkbox', checked: dias.has(n), onchange: (e) => { if (e.target.checked) dias.add(n); else dias.delete(n); } }),
+      nome))),
+    h('h2', {}, 'Mensalidade'),
     campo(['mensalidade', 'Valor mensal (R$)', 'text', { inputmode: 'decimal', autocomplete: 'off' }], paraCampo(aluno.mensalidade)),
     campo(['diaVencimento', 'Dia do vencimento', 'number', { min: 1, max: 31, inputmode: 'numeric' }], aluno.diaVencimento ?? 10),
     campo(['cobrarDesde', 'Primeiro mês de cobrança', 'month'], aluno.cobrarDesde ?? mesAtual()),
     campo(['cobrarAte', 'Último mês (só se o aluno parou)', 'month'], aluno.cobrarAte ?? ''),
     h('p', { class: 'suave' }, 'Um novo valor vale para os meses ainda sem pagamento, inclusive os atrasados.'),
-    h('button', { type: 'submit', class: 'botao' }, 'Salvar mensalidade'));
-  return { titulo: `Mensalidade: ${aluno.nome}`, voltar: destino, conteudo: form };
+    h('button', { type: 'submit', class: 'botao' }, 'Salvar'));
+  return { titulo: `Plano: ${aluno.nome}`, voltar: destino, conteudo: form };
 }
 
 export async function telaPagamento(alunoId, mes) {
