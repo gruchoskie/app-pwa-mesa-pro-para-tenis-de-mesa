@@ -19,7 +19,10 @@ export async function telaInicio() {
   const agora = new Date();
   const mes = mesAtual();
   // Quem parou (último mês já passou) não aparece na agenda do dia.
-  const deHoje = alunos.filter((a) => a.diasAula?.includes(agora.getDay()) && !(a.cobrarAte && a.cobrarAte < mes));
+  const hora = (a) => a.horarios?.[agora.getDay()] ?? '';
+  // Em ordem de horário; quem não tem horário fica no fim.
+  const deHoje = alunos.filter((a) => a.diasAula?.includes(agora.getDay()) && !(a.cobrarAte && a.cobrarAte < mes))
+    .sort((a, b) => (hora(a) || '99').localeCompare(hora(b) || '99'));
   const semDias = !alunos.some((a) => a.diasAula?.length);
 
   const porId = new Map(pagamentos.map((p) => [p.id, p]));
@@ -39,7 +42,7 @@ export async function telaInicio() {
         h('div', { class: 'numero' }, String(deHoje.length)),
         h('h2', {}, deHoje.length === 1 ? 'aluno hoje' : 'alunos hoje'),
         h('div', {}, `de ${plural(alunos.length, 'aluno cadastrado', 'alunos cadastrados')}`),
-        deHoje.length > 0 && h('ul', {}, deHoje.map((a) => h('li', {}, h('a', { href: `#/alunos/${a.id}` }, a.nome)))),
+        deHoje.length > 0 && h('ul', {}, deHoje.map((a) => h('li', {}, h('a', { href: `#/alunos/${a.id}` }, hora(a) ? `${hora(a)} · ${a.nome}` : a.nome)))),
         semDias && alunos.length > 0 && h('p', {}, 'Marque os dias de treino no cadastro do aluno.'),
       ),
       temCobranca && h('div', { class: 'indicadores' },

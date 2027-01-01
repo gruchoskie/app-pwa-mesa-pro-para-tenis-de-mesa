@@ -63,7 +63,7 @@ export async function telaFormAluno(id) {
   const aluno = id ? await obter('alunos', id) : {};
   if (!aluno) { location.replace('#/alunos'); return; }
   const botao = h('button', { class: 'botao', type: 'submit' }, 'Salvar');
-  const dias = seletorDias(aluno.diasAula);
+  const dias = seletorDias(aluno.diasAula, aluno.horarios);
   const form = h('form', {
     onsubmit: async (e) => {
       e.preventDefault();
@@ -71,7 +71,7 @@ export async function telaFormAluno(id) {
       if (!dados.nome) { form.elements.nome.focus(); avisar('Informe o nome do aluno.'); return; }
       botao.disabled = true; // evita cadastro em dobro com toque duplo
       try {
-        const salvo = await salvar('alunos', { ...aluno, ...dados, diasAula: dias.valor() });
+        const salvo = await salvar('alunos', { ...aluno, ...dados, ...dias.valor() });
         avisar('Aluno salvo.');
         location.replace(`#/alunos/${salvo.id}`);
       } catch (erro) {

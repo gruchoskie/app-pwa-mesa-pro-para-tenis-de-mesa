@@ -103,8 +103,27 @@ const servidor = http.createServer((req, res) => {
   await p.getByRole('button', { name: 'Salvar', exact: true }).click();
   await p.getByText('Segunda, Quarta', { exact: true }).waitFor();
   await p.goto(url + '#/alunos/novo');
-  await p.getByRole('button', { name: 'Terça' }).waitFor();
+  await p.getByLabel('Nome').fill('Duda Horário');
+  await p.getByRole('button', { name: 'Segunda' }).click(); // o relógio do teste está numa segunda
+  await p.getByLabel('Horário de segunda').fill('18:30');
+  await p.getByRole('button', { name: 'Quinta' }).click();
+  assert.strictEqual(await p.getByLabel('Horário de quinta').inputValue(), '18:30');
+  await p.getByLabel('Horário de quinta').fill('07:00');
   await foto('dias');
+  await p.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await p.getByText('Segunda 18:30, Quinta 07:00').waitFor();
+  const duda = p.url().split('/').pop();
+  await p.goto(url + `#/alunos/${ana}/editar`);
+  await p.getByLabel('Horário de segunda').fill('09:00');
+  await p.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await p.getByText('Segunda 09:00, Quarta').waitFor();
+  await p.goto(url + '#/');
+  await p.getByRole('link', { name: '18:30 · Duda Horário' }).waitFor();
+  assert.deepStrictEqual(await p.locator('.heroi li').allInnerTexts(), ['09:00 · Ana Teste', '18:30 · Duda Horário']);
+  await p.goto(url + `#/alunos/${duda}`);
+  await p.getByRole('button', { name: 'Excluir aluno' }).click();
+  await p.getByLabel('Buscar aluno').waitFor();
+  passo('horário por dia, repetido ao marcar, e alunos de hoje em ordem');
   await p.goto(url + `#/alunos/${ana}/mensalidade`);
   await p.getByRole('button', { name: 'Quarta' }).waitFor();
   await foto('plano');

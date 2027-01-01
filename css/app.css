@@ -321,3 +321,7 @@ main > * > :nth-child(n+6) { animation-delay: .2s !important; }
 .mes + .heroi { margin-top: var(--e2); }
 .dias { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e1); margin-top: var(--e1); }
 main fieldset:not(.cartao) > legend { width: auto; padding: 0; background: none; text-shadow: 0 0 8px var(--fundo), 0 0 4px var(--fundo), 0 0 2px var(--fundo); }
+.horarios { display: grid; gap: var(--e1); margin-top: var(--e1); }
+.horario { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--e2); }
+.horario span { width: fit-content; padding: var(--e05) var(--e1); border-radius: var(--raio); background: var(--vidro-forte); }
+.horario input { margin-top: 0; }

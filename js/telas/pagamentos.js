@@ -111,7 +111,7 @@ export async function telaMensalidade(alunoId) {
   const aluno = await obter('alunos', alunoId);
   if (!aluno) { location.replace('#/alunos'); return; }
   const destino = `#/alunos/${alunoId}/pagamentos`;
-  const dias = seletorDias(aluno.diasAula);
+  const dias = seletorDias(aluno.diasAula, aluno.horarios);
   const form = h('form', {
     onsubmit: async (e) => {
       e.preventDefault();
@@ -121,7 +121,7 @@ export async function telaMensalidade(alunoId) {
         avisar('As aulas por mês vão de 1 a 62.');
         return;
       }
-      const plano = { aulasPorMes: aulas, diasAula: dias.valor() };
+      const plano = { aulasPorMes: aulas, ...dias.valor() };
       // A mensalidade é opcional para quem nunca teve; para quem tem, não pode ficar em branco.
       if (d.mensalidade || aluno.mensalidade) {
         const mensalidade = lerValor(d.mensalidade);
