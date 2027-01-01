@@ -104,10 +104,17 @@ const servidor = http.createServer((req, res) => {
   await p.goto(url + '#/');
   await p.getByRole('link', { name: /Atrasado.*2 alunos/ }).waitFor();
   await p.goto(url + '#/pagamentos');
-  const totais = async () => (await p.locator('.cartao .destaque').allInnerTexts()).map((t) => t.replace(/\s/g, ' '));
+  const totais = async () => {
+    const valores = [];
+    for (const chave of ['previsto', 'recebido', 'falta', 'atrasado']) {
+      const el = p.locator(`[data-total="${chave}"]`);
+      valores.push(((chave === 'falta' ? await el.getAttribute('aria-label') : await el.innerText())).replace(/\s/g, ' '));
+    }
+    return valores;
+  };
   await p.getByText('Março de 2027').waitFor();
-  assert.deepStrictEqual(await totais(), ['R$ 1.350,50', 'R$ 0,00', 'R$ 1.350,50', 'R$ 1.200,50']);
-  await p.getByText(/Atrasados de meses anteriores: R\$\s2\.551,00/).waitFor(); passo('totais do mês e atrasados antigos');
+  assert.deepStrictEqual(await totais(), ['R$ 1.350,50', 'R$ 0,00', 'R$ 1.350,50', 'R$ 3.751,50']);
+  await p.getByRole('heading', { name: 'Atrasados (4)' }).waitFor(); passo('totais do mês e atrasados antigos');
 
   await p.goto(url + `#/pagamentos/${ana}/2027-03`);
   const href = await p.getByRole('link', { name: 'Cobrar no WhatsApp' }).getAttribute('href');
@@ -135,8 +142,8 @@ const servidor = http.createServer((req, res) => {
   await p.getByText(/Pago R\$\s1\.200,50 em/).waitFor(); passo('novo valor preserva o que já foi pago');
 
   await p.goto(url + '#/pagamentos');
-  await p.getByText('Previsto no mês').waitFor();
-  assert.deepStrictEqual(await totais(), ['R$ 1.350,50', 'R$ 1.200,50', 'R$ 150,00', 'R$ 0,00']);
+  await p.getByText('Previsto no mês:').waitFor();
+  assert.deepStrictEqual(await totais(), ['R$ 1.350,50', 'R$ 1.200,50', 'R$ 150,00', 'R$ 2.600,00']);
   await foto('pagamentos');
   await p.goto(url + `#/alunos/${ana}/pagamentos`);
   await p.getByRole('link', { name: 'Alterar aulas e mensalidade' }).waitFor();

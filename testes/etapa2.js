@@ -46,7 +46,8 @@ const servidor = http.createServer((req, res) => {
   raiz = NOVA;
   await p.reload();
   await p.getByRole('button', { name: /Nova versão disponível/ }).click();
-  await p.getByRole('link', { name: 'Exercícios' }).click();
+  await p.getByRole('link', { name: 'Mais' }).click();
+  await p.getByRole('link', { name: 'Biblioteca de exercícios' }).click();
   await contar(42);
   await p.goto(url + '#/alunos');
   await p.getByRole('link', { name: /Aluno Antigo/ }).waitFor();

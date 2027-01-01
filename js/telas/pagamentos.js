@@ -35,26 +35,46 @@ export async function telaPagamentos() {
     const doMes = alunos.map((a) => situacao(a, mesVisto, porId.get(idPagamento(a.id, mesVisto)))).filter(Boolean);
     const antigos = alunos.flatMap((a) => mesesDoAluno(a, pagamentos, somarMes(mesVisto, -1)))
       .filter((s) => s.atrasado && s.mes < mesVisto);
+    const previsto = somar(doMes.map((s) => s.recebido + s.falta));
+    const recebido = somar(doMes.map((s) => s.recebido));
+    const falta = somar(doMes.map((s) => s.falta));
+    // Atrasos do mês mostrado e dos anteriores, juntos e em primeiro lugar.
+    const atrasados = [...antigos, ...doMes.filter((s) => s.atrasado)];
+    const atrasado = somar(atrasados.map((s) => s.falta));
     const grupos = [
-      ['Atrasados', doMes.filter((s) => s.atrasado)],
       ['A vencer', doMes.filter((s) => s.falta > 0 && !s.atrasado)],
       ['Quitados', doMes.filter((s) => s.falta === 0)],
     ];
-    const total = (rotulo, valor) => h('div', {}, h('div', { class: 'suave' }, rotulo), h('div', { class: 'destaque' }, reais(valor)));
     const seta = (texto, rotulo, delta) => h('button', {
       type: 'button', class: 'mini seta', 'aria-label': rotulo, onclick: () => { mesVisto = somarMes(mesVisto, delta); desenhar(); },
     }, texto);
     const semValor = alunos.filter((a) => !temMensalidade(a));
+
+    // O número principal: quanto ainda falta entrar neste mês.
+    const [inteiro, centavos] = falta.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).split(',');
+    const numero = h('div', { class: 'numero dinheiro', 'data-total': 'falta', 'aria-label': reais(falta) },
+      h('small', {}, 'R$'), inteiro, h('small', {}, `,${centavos}`));
+    numero.style.setProperty('--letras', inteiro.length);
+    const barra = h('div', {
+      class: 'progresso', role: 'progressbar', 'aria-label': 'Recebido do previsto',
+      'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': previsto ? Math.round((100 * recebido) / previsto) : 0,
+    }, h('span', {}));
+    barra.firstChild.style.setProperty('width', `${previsto ? Math.min(100, (100 * recebido) / previsto) : 0}%`);
+    const indicador = (rotulo, chave, valor, alerta) => h('div', { class: `indicador ${alerta ? 'alerta' : ''}` },
+      h('span', { class: 'suave' }, rotulo), h('strong', { 'data-total': chave }, reais(valor)));
+
     conteudo.replaceChildren(...[
-      h('div', { class: 'cartao' },
-        h('div', { class: 'mes' }, seta('‹', 'Mês anterior', -1), h('strong', {}, maiuscula(nomeDoMes(mesVisto))), seta('›', 'Próximo mês', 1)),
-        total('Previsto no mês', somar(doMes.map((s) => s.recebido + s.falta))),
-        total('Recebido', somar(doMes.map((s) => s.recebido))),
-        total('Falta receber', somar(doMes.map((s) => s.falta))),
-        total('Desse valor, atrasado', somar(doMes.filter((s) => s.atrasado).map((s) => s.falta)))),
-      antigos.length > 0 && [
-        h('h2', {}, `Atrasados de meses anteriores: ${reais(somar(antigos.map((s) => s.falta)))}`),
-        h('ul', { class: 'lista' }, antigos.map((s) => item(s, `${s.aluno.nome} · ${nomeDoMes(s.mes)}`)))],
+      h('div', { class: 'mes' }, seta('‹', 'Mês anterior', -1), h('strong', {}, maiuscula(nomeDoMes(mesVisto))), seta('›', 'Próximo mês', 1)),
+      h('section', { class: 'heroi', 'aria-label': 'Resumo do mês' },
+        h('div', {}, 'Falta receber no mês'),
+        numero, barra,
+        h('div', {}, h('span', {}, 'Previsto no mês: '), h('strong', { 'data-total': 'previsto' }, reais(previsto)))),
+      h('div', { class: 'indicadores' },
+        indicador('Recebido', 'recebido', recebido),
+        indicador('Atrasado no total', 'atrasado', atrasado, atrasado > 0)),
+      atrasados.length > 0 && [
+        h('h2', {}, `Atrasados (${atrasados.length})`),
+        h('ul', { class: 'lista' }, atrasados.map((s) => item(s, s.mes === mesVisto ? s.aluno.nome : `${s.aluno.nome} · ${nomeDoMes(s.mes)}`)))],
       grupos.map(([titulo, lista]) => lista.length > 0 && [h('h2', {}, titulo), h('ul', { class: 'lista' }, lista.map((s) => item(s, s.aluno.nome)))]),
       !doMes.length && h('div', { class: 'vazio' }, 'Nenhuma cobrança neste mês.'),
       semValor.length > 0 && h('details', {}, h('summary', {}, `Sem mensalidade definida (${semValor.length})`),
@@ -65,7 +85,6 @@ export async function telaPagamentos() {
   desenhar();
   return {
     titulo: 'Pagamentos',
-    voltar: '#/mais',
     conteudo: h('div', {}, conteudo, h('a', { class: 'botao secundario', href: '#/pagamentos/pix' }, 'Minha chave Pix')),
   };
 }

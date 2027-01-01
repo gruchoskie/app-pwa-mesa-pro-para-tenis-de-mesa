@@ -60,6 +60,7 @@ export async function telaExercicios() {
 
   return {
     titulo: 'Exercícios',
+    voltar: '#/mais',
     conteudo: h('div', {},
       h('a', { class: 'botao', href: '#/exercicios/novo' }, '+ Novo exercício'),
       h('div', { class: 'abas tres' }, tipos),

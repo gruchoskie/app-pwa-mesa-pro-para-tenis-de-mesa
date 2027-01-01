@@ -26,10 +26,10 @@ const rotas = [
   [/^\/treinos\/([^/]+)\/editar$/, 'treinos', (id) => telaFormTreino(id)],
   [/^\/treinos\/([^/]+)\/copiar$/, 'treinos', telaCopiarTreino],
   [/^\/treinos\/([^/]+)$/, 'treinos', telaTreino],
-  [/^\/exercicios$/, 'exercicios', telaExercicios],
-  [/^\/exercicios\/novo$/, 'exercicios', () => telaFormExercicio()],
-  [/^\/exercicios\/([^/]+)\/editar$/, 'exercicios', telaFormExercicio],
-  [/^\/exercicios\/([^/]+)$/, 'exercicios', telaExercicio],
+  [/^\/exercicios$/, 'mais', telaExercicios],
+  [/^\/exercicios\/novo$/, 'mais', () => telaFormExercicio()],
+  [/^\/exercicios\/([^/]+)\/editar$/, 'mais', telaFormExercicio],
+  [/^\/exercicios\/([^/]+)$/, 'mais', telaExercicio],
   [/^\/alunos\/([^/]+)\/jogos$/, 'alunos', (id) => telaFicha(id, 'Jogos')],
   [/^\/alunos\/([^/]+)\/jogo$/, 'alunos', (alunoId) => telaFormJogo({ alunoId })],
   [/^\/jogos\/([^/]+)$/, 'alunos', (id) => telaFormJogo({ id })],
@@ -40,9 +40,9 @@ const rotas = [
   [/^\/competicoes\/([^/]+)$/, 'mais', telaCompeticao],
   [/^\/alunos\/([^/]+)\/pagamentos$/, 'alunos', (id) => telaFicha(id, 'Pagamentos')],
   [/^\/alunos\/([^/]+)\/mensalidade$/, 'alunos', telaMensalidade],
-  [/^\/pagamentos$/, 'mais', telaPagamentos],
-  [/^\/pagamentos\/pix$/, 'mais', telaPix],
-  [/^\/pagamentos\/([^/]+)\/([^/]+)$/, 'mais', telaPagamento],
+  [/^\/pagamentos$/, 'pagamentos', telaPagamentos],
+  [/^\/pagamentos\/pix$/, 'pagamentos', telaPix],
+  [/^\/pagamentos\/([^/]+)\/([^/]+)$/, 'pagamentos', telaPagamento],
   [/^\/mais$/, 'mais', telaMais],
   [/^\/backup$/, 'mais', telaBackup],
 ];
@@ -50,6 +50,14 @@ const rotas = [
 const tela = document.getElementById('tela');
 const voltar = document.getElementById('voltar');
 let pedidoAtual = 0;
+let anterior;
+const profundidade = (c) => c.split('/').filter(Boolean).length;
+function animar(caminho) {
+  if (caminho === anterior) { delete tela.dataset.entrada; return; } // mesma tela redesenhada
+  const diferenca = anterior === undefined ? 0 : profundidade(caminho) - profundidade(anterior);
+  tela.dataset.entrada = diferenca > 0 ? 'avancar' : diferenca < 0 ? 'voltar' : 'trocar';
+  anterior = caminho;
+}
 
 async function desenhar() {
   const pedido = ++pedidoAtual;
@@ -72,6 +80,7 @@ async function desenhar() {
   document.getElementById('titulo').textContent = pagina.titulo;
   voltar.hidden = !pagina.voltar;
   if (pagina.voltar) voltar.href = pagina.voltar;
+  animar(caminho);
   tela.replaceChildren(pagina.conteudo);
   for (const a of document.querySelectorAll('.barra a')) {
     if (a.dataset.aba === aba) a.setAttribute('aria-current', 'page');

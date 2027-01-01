@@ -277,3 +277,45 @@ select {
 select option { background: var(--cartao); color: var(--texto); }
 @media (prefers-reduced-motion: reduce) { input, select, textarea { transition: none; transform: none !important; } }
 @media (prefers-reduced-transparency: reduce) { :root, :root[data-periodo] { --campo-alto: var(--cartao); --campo-baixo: var(--cartao); } }
+
+/* Pagamentos: um número grande, dois de apoio, depois as listas. */
+.heroi .numero.dinheiro {
+  display: flex; align-items: baseline; justify-content: center; gap: var(--e05); white-space: nowrap;
+  /* 80px da escala; só encolhe se o valor não couber na largura. */
+  font-size: min(var(--f4), calc((100vw - 152px) / var(--letras) * 1.6));
+}
+.numero.dinheiro small { font-size: var(--f3); font-weight: 700; }
+.progresso { height: 8px; margin: var(--e1) 0 var(--e2); border-radius: var(--raio); background: rgb(255 255 255 / .24); overflow: hidden; }
+.progresso span { display: block; height: 100%; background: var(--acao); animation: encher .8s ease-out backwards; }
+.heroi strong { white-space: nowrap; }
+
+/* Movimento: a tela entra conforme a direção; os blocos chegam um depois do outro. */
+main { overflow-x: clip; }
+main[data-entrada] > * > *, [role="tabpanel"] > * > * { animation: entrar .32s cubic-bezier(.2, .8, .2, 1) backwards; }
+main[data-entrada="avancar"] > * > * { animation-name: entrar-direita; }
+main[data-entrada="voltar"] > * > * { animation-name: entrar-esquerda; }
+main > * > :nth-child(2), [role="tabpanel"] > * > :nth-child(2) { animation-delay: .04s !important; }
+main > * > :nth-child(3), [role="tabpanel"] > * > :nth-child(3) { animation-delay: .08s !important; }
+main > * > :nth-child(4) { animation-delay: .12s !important; }
+main > * > :nth-child(5) { animation-delay: .16s !important; }
+main > * > :nth-child(n+6) { animation-delay: .2s !important; }
+@keyframes entrar { from { opacity: 0; transform: translateY(16px); } }
+@keyframes entrar-direita { from { opacity: 0; transform: translateX(32px); } }
+@keyframes entrar-esquerda { from { opacity: 0; transform: translateX(-32px); } }
+@keyframes encher { from { width: 0; } }
+.botao, .item, .mini, .indicador, .abas button, .heroi li a { transition: transform .12s, background-color .2s; }
+.botao:active, .item:active, .mini:active, .indicador:active, .abas button:active, .heroi li a:active { transform: scale(.97); }
+.barra a { transition: background-color .25s, color .25s; }
+.barra a span { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.barra a[aria-current="page"] span { transform: translateY(-2px) scale(1.15); }
+.seletor[open] { animation: entrar .24s ease-out; }
+.aviso > * { animation: entrar .24s ease-out; }
+/* Quem desligou animações no aparelho não vê movimento. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  main { overflow: visible; }
+}
+.mes + .heroi { margin-top: var(--e2); }

@@ -6,7 +6,7 @@ export function telaMais() {
   return {
     titulo: 'Mais',
     conteudo: h('div', {},
-      h('a', { class: 'botao', href: '#/pagamentos' }, 'Pagamentos'),
+      h('a', { class: 'botao', href: '#/exercicios' }, 'Biblioteca de exercícios'),
       h('a', { class: 'botao', href: '#/competicoes' }, 'Competições'),
       h('a', { class: 'botao secundario', href: '#/backup' }, 'Backup dos dados'),
     ),
