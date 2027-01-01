@@ -82,7 +82,7 @@ const servidor = http.createServer((req, res) => {
   await p.goto(url + '#/pagamentos');
   const totais = async () => (await p.locator('.cartao .destaque').allInnerTexts()).map((t) => t.replace(/\s/g, ' '));
   await p.getByText('Março de 2027').waitFor();
-  assert.deepStrictEqual(await totais(), ['R$ 0,00', 'R$ 1.350,50', 'R$ 1.200,50']);
+  assert.deepStrictEqual(await totais(), ['R$ 1.350,50', 'R$ 0,00', 'R$ 1.350,50', 'R$ 1.200,50']);
   await p.getByText(/Atrasados de meses anteriores: R\$\s2\.551,00/).waitFor(); passo('totais do mês e atrasados antigos');
 
   await p.goto(url + `#/pagamentos/${ana}/2027-03`);
@@ -111,7 +111,7 @@ const servidor = http.createServer((req, res) => {
   await p.getByText(/Pago R\$\s1\.200,50 em/).waitFor(); passo('novo valor preserva o que já foi pago');
 
   await p.goto(url + '#/pagamentos');
-  assert.deepStrictEqual(await totais(), ['R$ 1.200,50', 'R$ 150,00', 'R$ 0,00']);
+  assert.deepStrictEqual(await totais(), ['R$ 1.350,50', 'R$ 1.200,50', 'R$ 150,00', 'R$ 0,00']);
   await foto('pagamentos');
   await p.goto(url + `#/alunos/${ana}/pagamentos`);
   await p.getByRole('link', { name: 'Alterar mensalidade' }).waitFor();

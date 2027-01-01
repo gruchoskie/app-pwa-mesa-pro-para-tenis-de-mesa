@@ -48,6 +48,7 @@ export async function telaPagamentos() {
     conteudo.replaceChildren(...[
       h('div', { class: 'cartao' },
         h('div', { class: 'mes' }, seta('‹', 'Mês anterior', -1), h('strong', {}, maiuscula(nomeDoMes(mesVisto))), seta('›', 'Próximo mês', 1)),
+        total('Previsto no mês', somar(doMes.map((s) => s.recebido + s.falta))),
         total('Recebido', somar(doMes.map((s) => s.recebido))),
         total('Falta receber', somar(doMes.map((s) => s.falta))),
         total('Desse valor, atrasado', somar(doMes.filter((s) => s.atrasado).map((s) => s.falta)))),
