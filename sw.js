@@ -1,8 +1,8 @@
 // Mude a versão a cada publicação para os aparelhos receberem os arquivos novos.
-const CACHE = 'mesa-pro-v11';
+const CACHE = 'mesa-pro-v12';
 const ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/app.js', 'js/luz.js', 'img/fundo.svg', 'js/db.js', 'js/ui.js', 'js/backup.js',
+  'js/app.js', 'js/luz.js', 'img/fundo.jpg', 'js/db.js', 'js/ui.js', 'js/backup.js',
   'js/telas/inicio.js', 'js/telas/alunos.js', 'js/telas/mais.js', 'js/telas/exercicios.js',
   'js/biblioteca.js', 'js/exemplos.js',
   'js/mesa.js', 'js/diagramas.js', 'js/treino.js', 'js/imagem.js', 'js/rascunho.js', 'js/telas/treinos.js',

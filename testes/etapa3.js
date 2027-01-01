@@ -11,7 +11,7 @@ const NOVA = path.join(__dirname, '..');
 const ANTIGA = fs.mkdtempSync(path.join(os.tmpdir(), 'mesa-v2-'));
 execSync(`git -C "${NOVA}" archive 44771df | tar -x -C "${ANTIGA}"`);
 let raiz = ANTIGA;
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 const servidor = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/mesa-pro\//, '');
   if (p === '' || p === '/') p = 'index.html';
