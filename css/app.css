@@ -148,3 +148,23 @@ legend { font-weight: 700; padding: 0; }
 .marcar { display: flex; align-items: center; gap: 12px; min-height: 52px; margin: 0; }
 a.item.alerta { border-left: 6px solid var(--acao); }
 .marcar input { width: 28px; min-height: 28px; margin: 0; flex: none; }
+
+/* Início: um número principal, dois de apoio, o resto depois. */
+.heroi { background: var(--marca); color: #fff; border-radius: 20px; padding: 20px; text-align: center; }
+.heroi .numero { font-size: 6rem; font-weight: 800; line-height: 1; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.heroi h2 { margin: 0 0 4px; font-size: 1.35rem; }
+.heroi ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.heroi li a {
+  display: block; min-height: 48px; padding: 12px; border-radius: 12px; background: #fff; color: #12221f;
+  font-weight: 700; text-decoration: none; overflow-wrap: anywhere;
+}
+.indicadores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+.indicador {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 14px; min-width: 0;
+  background: var(--cartao); border: 1px solid var(--borda); color: inherit; text-decoration: none; font-size: .9rem;
+}
+.indicador strong { font-size: 1.35rem; overflow-wrap: anywhere; }
+.indicador.alerta { border-left: 6px solid var(--acao); }
+
+.heroi > div:first-child::first-letter { text-transform: uppercase; }
+.heroi > div:first-child { display: block; }

@@ -1,5 +1,5 @@
 // Mude a versão a cada publicação para os aparelhos receberem os arquivos novos.
-const CACHE = 'mesa-pro-v8';
+const CACHE = 'mesa-pro-v9';
 const ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/db.js', 'js/ui.js', 'js/backup.js',

@@ -102,7 +102,7 @@ const servidor = http.createServer((req, res) => {
   await p.getByText('Chave Pix salva.').waitFor();
 
   await p.goto(url + '#/');
-  await p.getByText('2 alunos com pagamento atrasado').waitFor();
+  await p.getByRole('link', { name: /Atrasado.*2 alunos/ }).waitFor();
   await p.goto(url + '#/pagamentos');
   const totais = async () => (await p.locator('.cartao .destaque').allInnerTexts()).map((t) => t.replace(/\s/g, ' '));
   await p.getByText('Março de 2027').waitFor();
