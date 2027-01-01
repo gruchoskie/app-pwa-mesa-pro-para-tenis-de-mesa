@@ -40,7 +40,7 @@ export async function telaInicio() {
         h('h2', {}, deHoje.length === 1 ? 'aluno hoje' : 'alunos hoje'),
         h('div', {}, `de ${plural(alunos.length, 'aluno cadastrado', 'alunos cadastrados')}`),
         deHoje.length > 0 && h('ul', {}, deHoje.map((a) => h('li', {}, h('a', { href: `#/alunos/${a.id}` }, a.nome)))),
-        semDias && alunos.length > 0 && h('p', {}, 'Marque os dias de aula na ficha do aluno, em Pagamentos.'),
+        semDias && alunos.length > 0 && h('p', {}, 'Marque os dias de treino no cadastro do aluno.'),
       ),
       temCobranca && h('div', { class: 'indicadores' },
         indicador('A receber no mês', reais(aReceber), nomeDoMes(mes)),

@@ -319,3 +319,4 @@ main > * > :nth-child(n+6) { animation-delay: .2s !important; }
   main { overflow: visible; }
 }
 .mes + .heroi { margin-top: var(--e2); }
+.dias { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e1); margin-top: var(--e1); }

@@ -1,5 +1,5 @@
 // Mude a versão a cada publicação para os aparelhos receberem os arquivos novos.
-const CACHE = 'mesa-pro-v14';
+const CACHE = 'mesa-pro-v15';
 const ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/luz.js', 'img/fundo.jpg', 'js/db.js', 'js/ui.js', 'js/backup.js',
@@ -8,7 +8,7 @@ const ARQUIVOS = [
   'js/mesa.js', 'js/diagramas.js', 'js/treino.js', 'js/imagem.js', 'js/rascunho.js', 'js/telas/treinos.js',
   'js/evolucao.js', 'js/grafico.js', 'js/compartilhar.js', 'js/relatorio.js', 'js/telas/evolucao.js',
   'js/competicao.js', 'js/telas/competicoes.js',
-  'js/financeiro.js', 'js/telas/pagamentos.js',
+  'js/financeiro.js', 'js/dias.js', 'js/telas/pagamentos.js',
   'icones/icone-192.png', 'icones/icone-512.png', 'icones/mascara-512.png', 'icones/apple-180.png',
 ];
 

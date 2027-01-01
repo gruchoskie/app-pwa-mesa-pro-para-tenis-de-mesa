@@ -5,6 +5,7 @@ import { painelEvolucao } from './evolucao.js';
 import { painelJogos } from './competicoes.js';
 import { painelPagamentos } from './pagamentos.js';
 import { textoDias } from '../financeiro.js';
+import { seletorDias } from '../dias.js';
 
 const MAOS = ['Destro', 'Canhoto'];
 const EMPUNHADURAS = ['Clássica', 'Caneta', 'Outra'];
@@ -62,6 +63,7 @@ export async function telaFormAluno(id) {
   const aluno = id ? await obter('alunos', id) : {};
   if (!aluno) { location.replace('#/alunos'); return; }
   const botao = h('button', { class: 'botao', type: 'submit' }, 'Salvar');
+  const dias = seletorDias(aluno.diasAula);
   const form = h('form', {
     onsubmit: async (e) => {
       e.preventDefault();
@@ -69,7 +71,7 @@ export async function telaFormAluno(id) {
       if (!dados.nome) { form.elements.nome.focus(); avisar('Informe o nome do aluno.'); return; }
       botao.disabled = true; // evita cadastro em dobro com toque duplo
       try {
-        const salvo = await salvar('alunos', { ...aluno, ...dados });
+        const salvo = await salvar('alunos', { ...aluno, ...dados, diasAula: dias.valor() });
         avisar('Aluno salvo.');
         location.replace(`#/alunos/${salvo.id}`);
       } catch (erro) {
@@ -78,7 +80,7 @@ export async function telaFormAluno(id) {
         avisar('Não foi possível salvar. Tente de novo.');
       }
     },
-  }, CAMPOS.map((c) => campo(c, aluno[c[0]])), botao);
+  }, campo(CAMPOS[0], aluno.nome), dias.elemento, CAMPOS.slice(1).map((c) => campo(c, aluno[c[0]])), botao);
   return {
     titulo: id ? 'Editar aluno' : 'Novo aluno',
     voltar: id ? `#/alunos/${id}` : '#/alunos',
@@ -106,7 +108,7 @@ export async function telaFicha(id, abaInicial = 'Dados') {
       CAMPOS.filter(([k]) => k !== 'nome' && k !== 'restricoes' && aluno[k])
         .map(([k, rotulo]) => [h('dt', {}, rotulo), h('dd', {}, aluno[k])]),
       aluno.aulasPorMes ? [h('dt', {}, 'Aulas por mês'), h('dd', {}, String(aluno.aulasPorMes))] : null,
-      textoDias(aluno) ? [h('dt', {}, 'Dias de aula'), h('dd', {}, textoDias(aluno))] : null,
+      textoDias(aluno) ? [h('dt', {}, 'Dias de treino'), h('dd', {}, textoDias(aluno))] : null,
       h('dt', {}, 'Cadastrado em'), h('dd', {}, dataBR(aluno.criadoEm)),
     ),
     h('a', { class: 'botao', href: `#/alunos/${id}/editar` }, 'Editar dados'),

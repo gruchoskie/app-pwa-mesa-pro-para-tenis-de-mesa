@@ -74,24 +74,39 @@ const servidor = http.createServer((req, res) => {
   // Aulas e dias: salvam junto com a mensalidade ou sozinhos.
   await p.goto(url + `#/alunos/${ana}/mensalidade`);
   await p.getByLabel('Quantas aulas').fill('8');
-  await p.getByLabel('Quarta').check();
-  await p.getByLabel('Segunda').check();
+  await p.getByRole('button', { name: 'Quarta' }).click();
+  await p.getByRole('button', { name: 'Segunda' }).click();
   await p.getByRole('button', { name: 'Salvar', exact: true }).click();
   await p.getByText('8 aulas por mês').waitFor();
   await p.getByText('Segunda, Quarta').waitFor();
   await p.goto(url + `#/alunos/${ana}`);
-  await p.getByText('Dias de aula').waitFor();
+  await p.getByText('Dias de treino').waitFor();
   const caio = await cadastrar('Caio Sem Mensalidade');
   await p.goto(url + `#/alunos/${caio}/mensalidade`);
   await p.getByRole('button', { name: 'Salvar', exact: true }).click();
   await p.getByText('Preencha as aulas ou a mensalidade.').waitFor();
   await p.getByLabel('Quantas aulas').fill('4');
-  await p.getByLabel('Sábado').check();
+  await p.getByRole('button', { name: 'Sábado' }).click();
   await p.getByRole('button', { name: 'Salvar', exact: true }).click();
   await p.getByText('4 aulas por mês').waitFor();
   await p.getByText('Mensalidade não definida.').waitFor();
   await p.goto(url + `#/alunos/${ana}/mensalidade`);
-  assert(await p.getByLabel('Quarta').isChecked());
+  assert.strictEqual(await p.getByRole('button', { name: 'Quarta' }).getAttribute('aria-pressed'), 'true');
+
+  // No cadastro do aluno os mesmos dias aparecem e podem ser trocados.
+  await p.goto(url + `#/alunos/${ana}/editar`);
+  await p.getByRole('button', { name: 'Sexta' }).click();
+  await p.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await p.getByText('Segunda, Quarta, Sexta').waitFor();
+  await p.goto(url + `#/alunos/${ana}/editar`);
+  await p.getByRole('button', { name: 'Sexta' }).click();
+  await p.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await p.getByText('Segunda, Quarta', { exact: true }).waitFor();
+  await p.goto(url + '#/alunos/novo');
+  await p.getByRole('button', { name: 'Terça' }).waitFor();
+  await foto('dias');
+  await p.goto(url + `#/alunos/${ana}/mensalidade`);
+  await p.getByRole('button', { name: 'Quarta' }).waitFor();
   await foto('plano');
   passo('aulas por mês e dias da semana, com ou sem mensalidade');
 

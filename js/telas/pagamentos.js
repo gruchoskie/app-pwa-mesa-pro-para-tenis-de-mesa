@@ -3,8 +3,9 @@ import { listar, obter, salvar, excluir } from '../db.js';
 import { telefoneWhats } from '../treino.js';
 import {
   FORMAS, ROTULOS, lerValor, reais, somar, somarMes, mesAtual, nomeDoMes, temMensalidade, idPagamento,
-  situacao, mesesDoAluno, descricao, mensagemCobranca, DIAS, textoDias, temPlano,
+  situacao, mesesDoAluno, descricao, mensagemCobranca, textoDias, temPlano,
 } from '../financeiro.js';
+import { seletorDias } from '../dias.js';
 
 const alunosOrdenados = async () => (await listar('alunos')).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 const maiuscula = (t) => t[0].toUpperCase() + t.slice(1);
@@ -101,7 +102,7 @@ export async function painelPagamentos(aluno) {
       : h('div', { class: 'vazio' }, 'Mensalidade não definida.'),
     (aluno.aulasPorMes || aluno.diasAula?.length > 0) && h('div', { class: 'cartao' },
       aluno.aulasPorMes && h('strong', {}, `${aluno.aulasPorMes} ${aluno.aulasPorMes === 1 ? 'aula' : 'aulas'} por mês`),
-      h('div', { class: 'suave' }, textoDias(aluno) || 'Dias de aula não informados.')),
+      h('div', { class: 'suave' }, textoDias(aluno) || 'Dias de treino não informados.')),
     h('a', { class: 'botao', href: `#/alunos/${aluno.id}/mensalidade` }, temPlano(aluno) ? 'Alterar aulas e mensalidade' : 'Definir aulas e mensalidade'),
     h('ul', { class: 'lista' }, meses.map((s) => item(s, maiuscula(nomeDoMes(s.mes))))));
 }
@@ -110,7 +111,7 @@ export async function telaMensalidade(alunoId) {
   const aluno = await obter('alunos', alunoId);
   if (!aluno) { location.replace('#/alunos'); return; }
   const destino = `#/alunos/${alunoId}/pagamentos`;
-  const dias = new Set(aluno.diasAula);
+  const dias = seletorDias(aluno.diasAula);
   const form = h('form', {
     onsubmit: async (e) => {
       e.preventDefault();
@@ -120,7 +121,7 @@ export async function telaMensalidade(alunoId) {
         avisar('As aulas por mês vão de 1 a 62.');
         return;
       }
-      const plano = { aulasPorMes: aulas, diasAula: DIAS.map(([n]) => n).filter((n) => dias.has(n)) };
+      const plano = { aulasPorMes: aulas, diasAula: dias.valor() };
       // A mensalidade é opcional para quem nunca teve; para quem tem, não pode ficar em branco.
       if (d.mensalidade || aluno.mensalidade) {
         const mensalidade = lerValor(d.mensalidade);
@@ -143,9 +144,7 @@ export async function telaMensalidade(alunoId) {
   },
     h('h2', {}, 'Aulas'),
     campo(['aulasPorMes', 'Quantas aulas por mês', 'number', { min: 1, max: 62, inputmode: 'numeric' }], aluno.aulasPorMes ?? ''),
-    h('fieldset', {}, h('legend', {}, 'Dias de aula'), DIAS.map(([n, nome]) => h('label', { class: 'marcar' },
-      h('input', { type: 'checkbox', checked: dias.has(n), onchange: (e) => { if (e.target.checked) dias.add(n); else dias.delete(n); } }),
-      nome))),
+    dias.elemento,
     h('h2', {}, 'Mensalidade'),
     campo(['mensalidade', 'Valor mensal (R$)', 'text', { inputmode: 'decimal', autocomplete: 'off' }], paraCampo(aluno.mensalidade)),
     campo(['diaVencimento', 'Dia do vencimento', 'number', { min: 1, max: 31, inputmode: 'numeric' }], aluno.diaVencimento ?? 10),
