@@ -135,6 +135,7 @@ const servidor = http.createServer((req, res) => {
   await p.getByText(/Pago R\$\s1\.200,50 em/).waitFor(); passo('novo valor preserva o que já foi pago');
 
   await p.goto(url + '#/pagamentos');
+  await p.getByText('Previsto no mês').waitFor();
   assert.deepStrictEqual(await totais(), ['R$ 1.350,50', 'R$ 1.200,50', 'R$ 150,00', 'R$ 0,00']);
   await foto('pagamentos');
   await p.goto(url + `#/alunos/${ana}/pagamentos`);
