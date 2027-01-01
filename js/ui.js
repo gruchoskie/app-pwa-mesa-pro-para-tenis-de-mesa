@@ -19,6 +19,12 @@ export function avisar(texto) {
 
 // Data local no formato AAAA-MM-DD / texto em português.
 export const dataBR = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '');
+export function hoje() {
+  const d = new Date();
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+}
+// Data sem hora (AAAA-MM-DD): formatada como texto para não mudar de dia por causa do fuso.
+export const dataCurta = (d) => (d ? d.split('-').reverse().join('/') : '');
 export const semAcento = (t = '') => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 export const NIVEIS = ['Iniciante', 'Intermediário', 'Avançado', 'Competitivo'];

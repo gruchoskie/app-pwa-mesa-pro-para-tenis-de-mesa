@@ -16,4 +16,5 @@ Arquivos novos também entram na lista `ARQUIVOS`.
 ## Testar
     FOTOS=/tmp node testes/etapa1.js
     FOTOS=/tmp node testes/etapa2.js
+    FOTOS=/tmp node testes/etapa3.js
 Precisa do Playwright instalado.

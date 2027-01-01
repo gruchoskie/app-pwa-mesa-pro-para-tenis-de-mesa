@@ -1,5 +1,6 @@
 import { h, avisar, campo, dataBR, semAcento, lerForm, NIVEIS } from '../ui.js';
 import { listar, obter, salvar, excluir } from '../db.js';
+import { listaDoAluno } from './treinos.js';
 
 const MAOS = ['Destro', 'Canhoto'];
 const EMPUNHADURAS = ['Clássica', 'Caneta', 'Outra'];
@@ -85,6 +86,9 @@ export async function telaFicha(id) {
   const aluno = await obter('alunos', id);
   if (!aluno) { location.replace('#/alunos'); return; }
 
+  const treinos = (await listar('treinos')).filter((t) => t.alunoId === id);
+  const historico = await listaDoAluno(id);
+
   const dados = () => h('div', {},
     aluno.restricoes && h('div', { class: 'cartao alerta' }, h('strong', {}, 'Atenção às restrições'), h('dd', {}, aluno.restricoes)),
     h('dl', { class: 'cartao' },
@@ -96,7 +100,9 @@ export async function telaFicha(id) {
     h('button', {
       class: 'botao perigo', type: 'button',
       onclick: async () => {
-        if (!confirm(`Excluir ${aluno.nome}? Essa ação não pode ser desfeita.`)) return;
+        const junto = treinos.length ? ` ${treinos.length} treino(s) serão excluídos junto.` : '';
+        if (!confirm(`Excluir ${aluno.nome}?${junto} Essa ação não pode ser desfeita.`)) return;
+        for (const t of treinos) await excluir('treinos', t.id);
         await excluir('alunos', id);
         avisar('Aluno excluído.');
         location.replace('#/alunos');
@@ -106,7 +112,7 @@ export async function telaFicha(id) {
   const aviso = (texto) => () => h('div', { class: 'vazio' }, texto);
   const abas = [
     ['Dados', dados],
-    ['Treinos', aviso('O histórico de treinos chega na etapa 3.')],
+    ['Treinos', () => historico],
     ['Evolução', aviso('Avaliações e gráficos chegam na etapa 4.')],
     ['Jogos', aviso('O registro de jogos chega na etapa 5.')],
   ];

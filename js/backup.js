@@ -1,5 +1,6 @@
 import { COLECOES, listar, substituirTudo } from './db.js';
 import { listarExercicios, esquecerExemplos } from './biblioteca.js';
+import { apagarRascunhos } from './rascunho.js';
 
 const CHAVE = 'mesa-pro:ultimo-backup';
 const FORMATO = 2; // 2: passou a incluir a biblioteca de exercícios
@@ -47,6 +48,7 @@ export async function lerArquivo(arquivo) {
 
 export async function restaurar(conteudo) {
   await substituirTudo(conteudo.dados);
+  apagarRascunhos();
   // Backups antigos não traziam exercícios: recoloca os exemplos na próxima consulta.
   if (!(conteudo.formato >= 2)) esquecerExemplos();
 }

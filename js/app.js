@@ -2,12 +2,8 @@ import { h, avisar } from './ui.js';
 import { telaInicio } from './telas/inicio.js';
 import { telaAlunos, telaFicha, telaFormAluno } from './telas/alunos.js';
 import { telaExercicios, telaExercicio, telaFormExercicio } from './telas/exercicios.js';
+import { telaTreinos, telaTreino, telaFormTreino, telaCopiarTreino } from './telas/treinos.js';
 import { telaMais, telaBackup } from './telas/mais.js';
-
-const emBreve = (titulo, etapa) => () => ({
-  titulo,
-  conteudo: h('div', { class: 'vazio' }, h('p', {}, `${titulo} chega na etapa ${etapa}.`)),
-});
 
 const rotas = [
   [/^\/$/, 'inicio', telaInicio],
@@ -15,7 +11,12 @@ const rotas = [
   [/^\/alunos\/novo$/, 'alunos', () => telaFormAluno()],
   [/^\/alunos\/([^/]+)\/editar$/, 'alunos', telaFormAluno],
   [/^\/alunos\/([^/]+)$/, 'alunos', telaFicha],
-  [/^\/treinos$/, 'treinos', emBreve('Treinos', 3)],
+  [/^\/treinos$/, 'treinos', telaTreinos],
+  [/^\/treinos\/novo$/, 'treinos', () => telaFormTreino()],
+  [/^\/treinos\/novo\/([^/]+)$/, 'treinos', (aluno) => telaFormTreino(undefined, aluno)],
+  [/^\/treinos\/([^/]+)\/editar$/, 'treinos', (id) => telaFormTreino(id)],
+  [/^\/treinos\/([^/]+)\/copiar$/, 'treinos', telaCopiarTreino],
+  [/^\/treinos\/([^/]+)$/, 'treinos', telaTreino],
   [/^\/exercicios$/, 'exercicios', telaExercicios],
   [/^\/exercicios\/novo$/, 'exercicios', () => telaFormExercicio()],
   [/^\/exercicios\/([^/]+)\/editar$/, 'exercicios', telaFormExercicio],

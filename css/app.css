@@ -90,3 +90,21 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   max-width: 608px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; z-index: 10;
 }
 .aviso > * { background: #12221f; color: #fff; border: 1px solid #55675f; border-radius: 12px; padding: 14px 16px; text-align: center; font: inherit; }
+
+button.item { width: 100%; text-align: left; font: inherit; cursor: pointer; }
+.mesa svg { display: block; width: 100%; max-width: 320px; height: auto; margin: 12px auto; touch-action: manipulation; }
+.mesa rect[role="button"] { cursor: pointer; }
+summary { min-height: 52px; display: list-item; padding-top: 14px; font-weight: 700; cursor: pointer; }
+.dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.acoes { display: flex; gap: 8px; margin-top: 12px; }
+.mini {
+  flex: 1; min-height: 52px; border: 1px solid var(--borda); border-radius: 12px;
+  background: var(--cartao); color: var(--texto); font: inherit; cursor: pointer;
+}
+.mini:disabled, .botao:disabled { opacity: .45; cursor: default; }
+.seletor {
+  width: min(100% - 24px, 616px); max-height: 85vh; padding: 16px; overflow: auto;
+  border: 1px solid var(--borda); border-radius: 16px; background: var(--fundo); color: var(--texto);
+}
+.seletor::backdrop { background: rgb(0 0 0 / .6); }
+.seletor h2 { margin-top: 0; }

@@ -1,6 +1,8 @@
 import { h, avisar, campo, semAcento, lerForm, NIVEIS } from '../ui.js';
 import { obter, salvar, excluir } from '../db.js';
 import { listarExercicios, incluirExemplos } from '../biblioteca.js';
+import { desenharMesa, editorMesa, LEGENDA } from '../mesa.js';
+import { jogadasDoExercicio } from '../diagramas.js';
 
 const CATEGORIAS = {
   Mesa: ['Forehand', 'Backhand', 'Saque', 'Recepção', 'Footwork', 'Multibolas'],
@@ -85,6 +87,9 @@ export async function telaExercicio(id) {
         [['Tipo', e.tipo], ['Categoria', e.categoria], ['Nível', e.nivel], ['Objetivo', e.objetivo], ['Descrição', e.descricao], ['Meta', e.meta]]
           .filter(([, v]) => v)
           .map(([r, v]) => [h('dt', {}, r), h('dd', {}, v)])),
+      e.tipo === 'Mesa' && jogadasDoExercicio(e).length > 0 && h('div', { class: 'cartao' },
+        h('div', { class: 'mesa' }, desenharMesa(jogadasDoExercicio(e))),
+        h('p', { class: 'suave' }, `Desenho para destro. ${LEGENDA}`)),
       h('a', { class: 'botao', href: `#/exercicios/${id}/editar` }, 'Editar exercício'),
       h('button', {
         class: 'botao perigo', type: 'button',
@@ -113,6 +118,13 @@ export async function telaFormExercicio(id) {
   tipo.querySelector('select').addEventListener('change', () => montar());
   montar(ex.categoria);
 
+  let jogadas = ex.jogadas;
+  const desenho = h('details', {}, h('summary', {}, 'Desenho da mesa (para destro)'),
+    editorMesa(jogadasDoExercicio(ex), { aoMudar: (j) => { jogadas = j; } }));
+  const mostrarDesenho = () => { desenho.hidden = tipo.querySelector('select').value !== 'Mesa'; };
+  tipo.querySelector('select').addEventListener('change', mostrarDesenho);
+  mostrarDesenho();
+
   const botao = h('button', { class: 'botao', type: 'submit' }, 'Salvar');
   const form = h('form', {
     onsubmit: async (evento) => {
@@ -121,7 +133,7 @@ export async function telaFormExercicio(id) {
       if (!dados.nome || !dados.tipo || !dados.categoria) { avisar('Preencha nome, tipo e categoria.'); return; }
       botao.disabled = true;
       try {
-        const salvo = await salvar('exercicios', { ...ex, ...dados });
+        const salvo = await salvar('exercicios', { ...ex, ...dados, ...(jogadas && { jogadas }) });
         avisar('Exercício salvo.');
         location.replace(`#/exercicios/${salvo.id}`);
       } catch (erro) {
@@ -138,6 +150,7 @@ export async function telaFormExercicio(id) {
     campo(['objetivo', 'Objetivo', 'textarea'], ex.objetivo),
     campo(['descricao', 'Descrição', 'textarea'], ex.descricao),
     campo(['meta', 'Meta (ex.: 20 bolas seguidas)', 'text'], ex.meta),
+    desenho,
     botao,
   );
   return {
