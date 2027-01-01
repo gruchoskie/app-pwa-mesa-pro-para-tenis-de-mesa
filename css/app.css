@@ -2,6 +2,7 @@
   --fundo: #f3f6f4; --cartao: #ffffff; --texto: #12221f; --suave: #55675f;
   --borda: #d5dfda; --marca: #0b3b36; --acao: #c2410c; --acao-texto: #ffffff;
   --perigo: #b42318; --realce: #e3efe9;
+  --serie: #2a78d6; --grade: #e1e0d9;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -9,6 +10,7 @@
     --fundo: #0d1513; --cartao: #17221f; --texto: #e9f1ed; --suave: #a3b5ae;
     --borda: #2c3b36; --marca: #0b3b36; --acao: #f97316; --acao-texto: #1c0d02;
     --perigo: #ff8a80; --realce: #1f3530;
+    --serie: #3987e5; --grade: #2c3b36;
   }
 }
 * { box-sizing: border-box; }
@@ -108,3 +110,28 @@ summary { min-height: 52px; display: list-item; padding-top: 14px; font-weight: 
 }
 .seletor::backdrop { background: rgb(0 0 0 / .6); }
 .seletor h2 { margin-top: 0; }
+
+.destaque { font-size: 1.7rem; font-weight: 700; }
+svg.grafico { display: block; width: 100%; height: auto; margin-top: 8px; touch-action: pan-y; }
+.grafico .grade { stroke: var(--grade); stroke-width: 1; }
+.grafico .eixo { fill: var(--suave); font-size: 11px; }
+.grafico .linha { fill: none; stroke: var(--serie); stroke-width: 2; stroke-linejoin: round; }
+.grafico .ponto { fill: var(--serie); stroke: var(--cartao); stroke-width: 2; }
+.detalhe { margin: 4px 0; font-size: .9rem; }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 6px 0; border-top: 1px solid var(--borda); }
+td + td { text-align: right; font-variant-numeric: tabular-nums; }
+fieldset { border: 0; padding: 0; margin: 14px 0 0; min-width: 0; }
+fieldset.cartao { border: 1px solid var(--borda); padding: 8px 16px 16px; }
+legend { font-weight: 700; padding: 0; }
+.notas { margin-top: 6px; }
+.mini[aria-pressed="true"] { background: var(--marca); color: #fff; border-color: var(--marca); font-weight: 700; }
+.folha { display: block; width: 100%; aspect-ratio: 1240 / 1754; background: #fff; border: 1px solid var(--borda); }
+
+@media print {
+  @page { size: A4; margin: 0; }
+  body { background: #fff; }
+  .topo, .barra, .aviso, main .botao { display: none !important; }
+  main { max-width: none; margin: 0; padding: 0; }
+  .folha { width: 100%; max-height: 100vh; object-fit: contain; border: 0; }
+}

@@ -1,6 +1,7 @@
 import { h, avisar, campo, dataBR, semAcento, lerForm, NIVEIS } from '../ui.js';
 import { listar, obter, salvar, excluir } from '../db.js';
 import { listaDoAluno } from './treinos.js';
+import { painelEvolucao } from './evolucao.js';
 
 const MAOS = ['Destro', 'Canhoto'];
 const EMPUNHADURAS = ['Clássica', 'Caneta', 'Outra'];
@@ -82,12 +83,17 @@ export async function telaFormAluno(id) {
   };
 }
 
-export async function telaFicha(id) {
+export async function telaFicha(id, abaInicial = 'Dados') {
   const aluno = await obter('alunos', id);
   if (!aluno) { location.replace('#/alunos'); return; }
 
   const treinos = (await listar('treinos')).filter((t) => t.alunoId === id);
   const historico = await listaDoAluno(id);
+  const evolucao = await painelEvolucao(id);
+  const dependentes = [];
+  for (const colecao of ['avaliacoes', 'registros']) {
+    for (const item of await listar(colecao)) if (item.alunoId === id) dependentes.push([colecao, item.id]);
+  }
 
   const dados = () => h('div', {},
     aluno.restricoes && h('div', { class: 'cartao alerta' }, h('strong', {}, 'Atenção às restrições'), h('dd', {}, aluno.restricoes)),
@@ -100,9 +106,10 @@ export async function telaFicha(id) {
     h('button', {
       class: 'botao perigo', type: 'button',
       onclick: async () => {
-        const junto = treinos.length ? ` ${treinos.length} treino(s) serão excluídos junto.` : '';
+        const junto = treinos.length || dependentes.length ? ` Treinos (${treinos.length}), avaliações e registros serão excluídos junto.` : '';
         if (!confirm(`Excluir ${aluno.nome}?${junto} Essa ação não pode ser desfeita.`)) return;
         for (const t of treinos) await excluir('treinos', t.id);
+        for (const [colecao, item] of dependentes) await excluir(colecao, item);
         await excluir('alunos', id);
         avisar('Aluno excluído.');
         location.replace('#/alunos');
@@ -113,7 +120,7 @@ export async function telaFicha(id) {
   const abas = [
     ['Dados', dados],
     ['Treinos', () => historico],
-    ['Evolução', aviso('Avaliações e gráficos chegam na etapa 4.')],
+    ['Evolução', () => evolucao],
     ['Jogos', aviso('O registro de jogos chega na etapa 5.')],
   ];
   const painel = h('div', { role: 'tabpanel' });
@@ -124,8 +131,9 @@ export async function telaFicha(id) {
       painel.replaceChildren(montar());
     },
   }, nome));
-  botoes[0].setAttribute('aria-selected', 'true');
-  painel.append(dados());
+  const escolhida = Math.max(0, abas.findIndex(([nome]) => nome === abaInicial));
+  botoes[escolhida].setAttribute('aria-selected', 'true');
+  painel.append(abas[escolhida][1]());
   return {
     titulo: aluno.nome,
     voltar: '#/alunos',

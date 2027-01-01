@@ -3,6 +3,7 @@ import { telaInicio } from './telas/inicio.js';
 import { telaAlunos, telaFicha, telaFormAluno } from './telas/alunos.js';
 import { telaExercicios, telaExercicio, telaFormExercicio } from './telas/exercicios.js';
 import { telaTreinos, telaTreino, telaFormTreino, telaCopiarTreino } from './telas/treinos.js';
+import { telaFormAvaliacao, telaRegistro, telaRelatorio } from './telas/evolucao.js';
 import { telaMais, telaBackup } from './telas/mais.js';
 
 const rotas = [
@@ -11,6 +12,12 @@ const rotas = [
   [/^\/alunos\/novo$/, 'alunos', () => telaFormAluno()],
   [/^\/alunos\/([^/]+)\/editar$/, 'alunos', telaFormAluno],
   [/^\/alunos\/([^/]+)$/, 'alunos', telaFicha],
+  [/^\/alunos\/([^/]+)\/evolucao$/, 'alunos', (id) => telaFicha(id, 'Evolução')],
+  [/^\/alunos\/([^/]+)\/avaliacao$/, 'alunos', (alunoId) => telaFormAvaliacao({ alunoId })],
+  [/^\/alunos\/([^/]+)\/relatorio$/, 'alunos', telaRelatorio],
+  [/^\/avaliacoes\/([^/]+)$/, 'alunos', (id) => telaFormAvaliacao({ id })],
+  [/^\/registros\/([^/]+)$/, 'alunos', (id) => telaRegistro({ id })],
+  [/^\/treinos\/([^/]+)\/registrar$/, 'treinos', (treinoId) => telaRegistro({ treinoId })],
   [/^\/treinos$/, 'treinos', telaTreinos],
   [/^\/treinos\/novo$/, 'treinos', () => telaFormTreino()],
   [/^\/treinos\/novo\/([^/]+)$/, 'treinos', (aluno) => telaFormTreino(undefined, aluno)],

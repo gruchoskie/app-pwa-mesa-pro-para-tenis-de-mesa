@@ -4,7 +4,7 @@ import { listarExercicios } from '../biblioteca.js';
 import { BLOCOS, treinoVazio, itensDe, canhoto, novoItem, resumo, textoDoTreino, telefoneWhats, copiarTreino } from '../treino.js';
 import { desenharMesa, editorMesa, LEGENDA, valida } from '../mesa.js';
 import { imagemDoTreino } from '../imagem.js';
-import { baixar } from '../backup.js';
+import { botoesDeImagem } from '../compartilhar.js';
 import { lerRascunho, guardarRascunho, apagarRascunho } from '../rascunho.js';
 
 const porData = (a, b) => (b.data || '').localeCompare(a.data || '') || (b.criadoEm || '').localeCompare(a.criadoEm || '');
@@ -222,24 +222,7 @@ export async function telaTreino(id) {
   const fone = telefoneWhats(aluno?.contato);
   const link = (numero) => `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 
-  // A imagem é gerada antes do toque: compartilhar exige resposta imediata.
-  let arquivo;
-  const botaoImagem = h('button', { type: 'button', class: 'botao', disabled: true }, 'Preparando imagem…');
-  const botaoBaixar = h('button', { type: 'button', class: 'botao secundario', disabled: true, onclick: () => baixar(arquivo) }, 'Baixar imagem');
-  imagemDoTreino(t, aluno).then((f) => {
-    arquivo = f;
-    botaoBaixar.disabled = false;
-    if (navigator.canShare?.({ files: [f] })) {
-      botaoImagem.disabled = false;
-      botaoImagem.textContent = 'Compartilhar imagem';
-      botaoImagem.addEventListener('click', () => navigator.share({ files: [arquivo] }).catch((e) => {
-        if (e.name !== 'AbortError') avisar('Não foi possível compartilhar. Use "Baixar imagem".');
-      }));
-    } else botaoImagem.hidden = true;
-  }).catch((e) => {
-    console.error(e);
-    botaoImagem.textContent = 'Imagem indisponível';
-  });
+  const feitos = (await listar('registros')).filter((r) => r.treinoId === id).sort(porData);
 
   const zap = (rotulo, numero, classe) => h('a', { class: classe, href: link(numero), target: '_blank', rel: 'noopener' }, rotulo);
 
@@ -249,6 +232,9 @@ export async function telaTreino(id) {
     conteudo: h('div', {},
       h('p', { class: 'suave' }, [aluno?.nome ?? 'Aluno excluído', dataCurta(t.data)].filter(Boolean).join(' · ')),
       alertaRestricoes(aluno),
+      aluno && h('a', { class: 'botao', href: `#/treinos/${id}/registrar` }, 'Registrar treino feito'),
+      feitos.length > 0 && h('ul', { class: 'lista' }, feitos.map((r) => h('li', {}, h('a', { class: 'item', href: `#/registros/${r.id}` },
+        h('span', {}, h('strong', {}, `Feito em ${dataCurta(r.data)}`), h('span', { class: 'suave' }, 'Toque para ver ou corrigir')))))),
       BLOCOS.filter(([b]) => itensDe(t, b).length).map(([b, titulo]) => h('section', { 'aria-label': titulo },
         h('h2', {}, titulo),
         itensDe(t, b).map((i, n) => {
@@ -263,7 +249,7 @@ export async function telaTreino(id) {
       t.observacoes && h('div', { class: 'cartao' }, h('strong', {}, 'Observações'), h('dd', {}, t.observacoes)),
 
       h('h2', {}, 'Compartilhar'),
-      botaoImagem, botaoBaixar,
+      botoesDeImagem(imagemDoTreino(t, aluno)),
       fone && zap(`Texto no WhatsApp de ${aluno.nome}`, fone, 'botao secundario'),
       zap(fone ? 'Texto para outro contato' : 'Enviar texto no WhatsApp', '', 'botao secundario'),
 
