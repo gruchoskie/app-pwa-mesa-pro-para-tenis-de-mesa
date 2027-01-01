@@ -77,6 +77,8 @@ textarea { min-height: 96px; resize: vertical; }
   color: var(--texto); font: inherit; font-size: .85rem; cursor: pointer;
 }
 .abas button[aria-selected="true"] { background: var(--marca); color: #fff; border-color: var(--marca); font-weight: 700; }
+.abas.tres { grid-template-columns: repeat(3, 1fr); margin-top: 8px; }
+.abas button[aria-pressed="true"] { background: var(--marca); color: #fff; border-color: var(--marca); font-weight: 700; }
 dl { margin: 0; }
 dt { color: var(--suave); font-size: .85rem; margin-top: 10px; }
 dt:first-child { margin-top: 0; }

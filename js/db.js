@@ -49,6 +49,25 @@ export async function salvar(c, dados) {
   return item;
 }
 
+// Grava só os itens cujo id ainda não existe. Devolve quantos entraram.
+export async function salvarNovos(c, itens) {
+  const agora = new Date().toISOString();
+  let quantos = 0;
+  await transacao(c, 'readwrite', (t) => {
+    const loja = t.objectStore(c);
+    const pedido = loja.getAllKeys();
+    pedido.onsuccess = () => {
+      const existentes = new Set(pedido.result);
+      for (const item of itens) {
+        if (existentes.has(item.id)) continue;
+        loja.add({ ...item, criadoEm: agora, atualizadoEm: agora });
+        quantos++;
+      }
+    };
+  });
+  return quantos;
+}
+
 // Troca todo o conteúdo em uma única transação: ou entra tudo, ou nada muda.
 export const substituirTudo = (dados) =>
   transacao(COLECOES, 'readwrite', (t) => {

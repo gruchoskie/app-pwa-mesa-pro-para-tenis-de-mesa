@@ -1,7 +1,6 @@
-import { h, avisar, dataBR, semAcento } from '../ui.js';
+import { h, avisar, campo, dataBR, semAcento, lerForm, NIVEIS } from '../ui.js';
 import { listar, obter, salvar, excluir } from '../db.js';
 
-const NIVEIS = ['Iniciante', 'Intermediário', 'Avançado', 'Competitivo'];
 const MAOS = ['Destro', 'Canhoto'];
 const EMPUNHADURAS = ['Clássica', 'Caneta', 'Outra'];
 const ESTILOS = ['Ofensivo', 'Controle', 'Defensivo', 'All-round', 'Bloqueador', 'A definir'];
@@ -54,21 +53,6 @@ export async function telaAlunos() {
   };
 }
 
-function campo([chave, rotulo, tipo, extras], valor = '') {
-  let controle;
-  if (Array.isArray(tipo)) {
-    controle = h('select', { name: chave },
-      h('option', { value: '' }, 'Selecione'),
-      tipo.map((o) => h('option', { value: o }, o)));
-  } else if (tipo === 'textarea') {
-    controle = h('textarea', { name: chave, ...extras });
-  } else {
-    controle = h('input', { name: chave, type: tipo, ...extras });
-  }
-  controle.value = valor;
-  return h('label', {}, rotulo, controle);
-}
-
 export async function telaFormAluno(id) {
   const aluno = id ? await obter('alunos', id) : {};
   if (!aluno) { location.replace('#/alunos'); return; }
@@ -76,7 +60,7 @@ export async function telaFormAluno(id) {
   const form = h('form', {
     onsubmit: async (e) => {
       e.preventDefault();
-      const dados = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]));
+      const dados = lerForm(form);
       if (!dados.nome) { form.elements.nome.focus(); avisar('Informe o nome do aluno.'); return; }
       botao.disabled = true; // evita cadastro em dobro com toque duplo
       try {

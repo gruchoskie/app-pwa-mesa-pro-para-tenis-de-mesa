@@ -1,11 +1,13 @@
 import { COLECOES, listar, substituirTudo } from './db.js';
+import { listarExercicios, esquecerExemplos } from './biblioteca.js';
 
 const CHAVE = 'mesa-pro:ultimo-backup';
-const FORMATO = 1;
+const FORMATO = 2; // 2: passou a incluir a biblioteca de exercícios
 
 export const ultimoBackup = () => localStorage.getItem(CHAVE);
 
 export async function gerarArquivo() {
+  await listarExercicios(); // garante que a biblioteca já foi criada
   const dados = {};
   for (const c of COLECOES) dados[c] = await listar(c);
   const texto = JSON.stringify({ app: 'mesa-pro', formato: FORMATO, exportadoEm: new Date().toISOString(), dados }, null, 2);
@@ -43,4 +45,8 @@ export async function lerArquivo(arquivo) {
   return conteudo;
 }
 
-export const restaurar = (conteudo) => substituirTudo(conteudo.dados);
+export async function restaurar(conteudo) {
+  await substituirTudo(conteudo.dados);
+  // Backups antigos não traziam exercícios: recoloca os exemplos na próxima consulta.
+  if (!(conteudo.formato >= 2)) esquecerExemplos();
+}

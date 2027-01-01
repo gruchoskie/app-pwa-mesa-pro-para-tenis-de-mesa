@@ -1,6 +1,7 @@
 import { h, avisar } from './ui.js';
 import { telaInicio } from './telas/inicio.js';
 import { telaAlunos, telaFicha, telaFormAluno } from './telas/alunos.js';
+import { telaExercicios, telaExercicio, telaFormExercicio } from './telas/exercicios.js';
 import { telaMais, telaBackup } from './telas/mais.js';
 
 const emBreve = (titulo, etapa) => () => ({
@@ -15,7 +16,10 @@ const rotas = [
   [/^\/alunos\/([^/]+)\/editar$/, 'alunos', telaFormAluno],
   [/^\/alunos\/([^/]+)$/, 'alunos', telaFicha],
   [/^\/treinos$/, 'treinos', emBreve('Treinos', 3)],
-  [/^\/exercicios$/, 'exercicios', emBreve('Exercícios', 2)],
+  [/^\/exercicios$/, 'exercicios', telaExercicios],
+  [/^\/exercicios\/novo$/, 'exercicios', () => telaFormExercicio()],
+  [/^\/exercicios\/([^/]+)\/editar$/, 'exercicios', telaFormExercicio],
+  [/^\/exercicios\/([^/]+)$/, 'exercicios', telaExercicio],
   [/^\/mais$/, 'mais', telaMais],
   [/^\/backup$/, 'mais', telaBackup],
 ];

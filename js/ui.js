@@ -20,3 +20,23 @@ export function avisar(texto) {
 // Data local no formato AAAA-MM-DD / texto em português.
 export const dataBR = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '');
 export const semAcento = (t = '') => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+export const NIVEIS = ['Iniciante', 'Intermediário', 'Avançado', 'Competitivo'];
+
+// [chave, rótulo, tipo ou lista de opções, atributos]
+export function campo([chave, rotulo, tipo, extras], valor = '') {
+  let controle;
+  if (Array.isArray(tipo)) {
+    controle = h('select', { name: chave, ...extras },
+      h('option', { value: '' }, 'Selecione'),
+      tipo.map((o) => h('option', { value: o }, o)));
+  } else if (tipo === 'textarea') {
+    controle = h('textarea', { name: chave, ...extras });
+  } else {
+    controle = h('input', { name: chave, type: tipo, ...extras });
+  }
+  controle.value = valor;
+  return h('label', {}, rotulo, controle);
+}
+
+export const lerForm = (form) => Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]));
