@@ -1,0 +1,83 @@
+import { h, avisar } from './ui.js';
+import { telaInicio } from './telas/inicio.js';
+import { telaAlunos, telaFicha, telaFormAluno } from './telas/alunos.js';
+import { telaMais, telaBackup } from './telas/mais.js';
+
+const emBreve = (titulo, etapa) => () => ({
+  titulo,
+  conteudo: h('div', { class: 'vazio' }, h('p', {}, `${titulo} chega na etapa ${etapa}.`)),
+});
+
+const rotas = [
+  [/^\/$/, 'inicio', telaInicio],
+  [/^\/alunos$/, 'alunos', telaAlunos],
+  [/^\/alunos\/novo$/, 'alunos', () => telaFormAluno()],
+  [/^\/alunos\/([^/]+)\/editar$/, 'alunos', telaFormAluno],
+  [/^\/alunos\/([^/]+)$/, 'alunos', telaFicha],
+  [/^\/treinos$/, 'treinos', emBreve('Treinos', 3)],
+  [/^\/exercicios$/, 'exercicios', emBreve('Exercícios', 2)],
+  [/^\/mais$/, 'mais', telaMais],
+  [/^\/backup$/, 'mais', telaBackup],
+];
+
+const tela = document.getElementById('tela');
+const voltar = document.getElementById('voltar');
+let pedidoAtual = 0;
+
+async function desenhar() {
+  const pedido = ++pedidoAtual;
+  const caminho = location.hash.slice(1) || '/';
+  const rota = rotas.find(([padrao]) => padrao.test(caminho));
+  if (!rota) { location.replace('#/'); return; }
+  const [padrao, aba, montar] = rota;
+  let pagina;
+  try {
+    pagina = await montar(...caminho.match(padrao).slice(1));
+  } catch (erro) {
+    console.error(erro);
+    pagina = {
+      titulo: 'Ops',
+      conteudo: h('div', { class: 'vazio' }, 'Não foi possível abrir os dados. Feche o app e abra de novo.'),
+    };
+  }
+  if (pedido !== pedidoAtual) return; // o usuário já mudou de tela
+  if (!pagina) return;
+  document.getElementById('titulo').textContent = pagina.titulo;
+  voltar.hidden = !pagina.voltar;
+  if (pagina.voltar) voltar.href = pagina.voltar;
+  tela.replaceChildren(pagina.conteudo);
+  for (const a of document.querySelectorAll('.barra a')) {
+    if (a.dataset.aba === aba) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  window.scrollTo(0, 0);
+}
+
+addEventListener('hashchange', desenhar);
+desenhar();
+
+// Pede ao navegador para não apagar os dados quando faltar espaço.
+navigator.storage?.persist?.().catch(() => {});
+
+if ('serviceWorker' in navigator) {
+  const jaControlado = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    const oferecer = (sw) => {
+      if (!jaControlado || !sw) return;
+      document.getElementById('aviso').append(
+        h('button', { onclick: () => sw.postMessage('atualizar') }, 'Nova versão disponível. Toque para atualizar.'),
+      );
+    };
+    oferecer(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const novo = reg.installing;
+      novo.addEventListener('statechange', () => { if (novo.state === 'installed') oferecer(novo); });
+    });
+  }).catch(() => avisar('O modo offline não pôde ser ativado neste navegador.'));
+  let recarregando = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!jaControlado || recarregando) return;
+    recarregando = true;
+    location.reload();
+  });
+}
