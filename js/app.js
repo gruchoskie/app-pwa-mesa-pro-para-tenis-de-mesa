@@ -4,6 +4,7 @@ import { telaAlunos, telaFicha, telaFormAluno } from './telas/alunos.js';
 import { telaExercicios, telaExercicio, telaFormExercicio } from './telas/exercicios.js';
 import { telaTreinos, telaTreino, telaFormTreino, telaCopiarTreino } from './telas/treinos.js';
 import { telaFormAvaliacao, telaRegistro, telaRelatorio } from './telas/evolucao.js';
+import { telaCompeticoes, telaCompeticao, telaFormCompeticao, telaFormJogo } from './telas/competicoes.js';
 import { telaMais, telaBackup } from './telas/mais.js';
 
 const rotas = [
@@ -28,6 +29,14 @@ const rotas = [
   [/^\/exercicios\/novo$/, 'exercicios', () => telaFormExercicio()],
   [/^\/exercicios\/([^/]+)\/editar$/, 'exercicios', telaFormExercicio],
   [/^\/exercicios\/([^/]+)$/, 'exercicios', telaExercicio],
+  [/^\/alunos\/([^/]+)\/jogos$/, 'alunos', (id) => telaFicha(id, 'Jogos')],
+  [/^\/alunos\/([^/]+)\/jogo$/, 'alunos', (alunoId) => telaFormJogo({ alunoId })],
+  [/^\/jogos\/([^/]+)$/, 'alunos', (id) => telaFormJogo({ id })],
+  [/^\/competicoes$/, 'mais', telaCompeticoes],
+  [/^\/competicoes\/nova$/, 'mais', () => telaFormCompeticao()],
+  [/^\/competicoes\/([^/]+)\/editar$/, 'mais', telaFormCompeticao],
+  [/^\/competicoes\/([^/]+)\/jogo\/([^/]+)$/, 'mais', (competicaoId, alunoId) => telaFormJogo({ competicaoId, alunoId })],
+  [/^\/competicoes\/([^/]+)$/, 'mais', telaCompeticao],
   [/^\/mais$/, 'mais', telaMais],
   [/^\/backup$/, 'mais', telaBackup],
 ];

@@ -2,6 +2,7 @@ import { h, avisar, campo, dataBR, semAcento, lerForm, NIVEIS } from '../ui.js';
 import { listar, obter, salvar, excluir } from '../db.js';
 import { listaDoAluno } from './treinos.js';
 import { painelEvolucao } from './evolucao.js';
+import { painelJogos } from './competicoes.js';
 
 const MAOS = ['Destro', 'Canhoto'];
 const EMPUNHADURAS = ['Clássica', 'Caneta', 'Outra'];
@@ -90,8 +91,9 @@ export async function telaFicha(id, abaInicial = 'Dados') {
   const treinos = (await listar('treinos')).filter((t) => t.alunoId === id);
   const historico = await listaDoAluno(id);
   const evolucao = await painelEvolucao(id);
+  const jogos = await painelJogos(id);
   const dependentes = [];
-  for (const colecao of ['avaliacoes', 'registros']) {
+  for (const colecao of ['avaliacoes', 'registros', 'jogos']) {
     for (const item of await listar(colecao)) if (item.alunoId === id) dependentes.push([colecao, item.id]);
   }
 
@@ -106,22 +108,24 @@ export async function telaFicha(id, abaInicial = 'Dados') {
     h('button', {
       class: 'botao perigo', type: 'button',
       onclick: async () => {
-        const junto = treinos.length || dependentes.length ? ` Treinos (${treinos.length}), avaliações e registros serão excluídos junto.` : '';
+        const junto = treinos.length || dependentes.length ? ` Treinos (${treinos.length}), avaliações, registros e jogos serão excluídos junto.` : '';
         if (!confirm(`Excluir ${aluno.nome}?${junto} Essa ação não pode ser desfeita.`)) return;
         for (const t of treinos) await excluir('treinos', t.id);
         for (const [colecao, item] of dependentes) await excluir(colecao, item);
+        for (const c of await listar('competicoes')) {
+          if (c.alunos?.includes(id)) await salvar('competicoes', { ...c, alunos: c.alunos.filter((a) => a !== id) });
+        }
         await excluir('alunos', id);
         avisar('Aluno excluído.');
         location.replace('#/alunos');
       },
     }, 'Excluir aluno'),
   );
-  const aviso = (texto) => () => h('div', { class: 'vazio' }, texto);
   const abas = [
     ['Dados', dados],
     ['Treinos', () => historico],
     ['Evolução', () => evolucao],
-    ['Jogos', aviso('O registro de jogos chega na etapa 5.')],
+    ['Jogos', () => jogos],
   ];
   const painel = h('div', { role: 'tabpanel' });
   const botoes = abas.map(([nome, montar]) => h('button', {

@@ -189,7 +189,8 @@ export async function telaRelatorio(alunoId) {
   if (!aluno) { location.replace('#/alunos'); return; }
   const avaliacoes = await doAluno('avaliacoes', alunoId);
   const registros = await doAluno('registros', alunoId);
-  const promessa = imagemDoRelatorio(aluno, avaliacoes, registros);
+  const jogos = (await listar('jogos')).filter((j) => j.alunoId === alunoId);
+  const promessa = imagemDoRelatorio(aluno, avaliacoes, registros, jogos);
   const folha = h('img', { class: 'folha', alt: `Relatório de ${aluno.nome}` });
   const imprimir = h('button', { type: 'button', class: 'botao secundario', disabled: true, onclick: () => window.print() }, 'Imprimir ou salvar PDF');
   promessa.then((arquivo) => {

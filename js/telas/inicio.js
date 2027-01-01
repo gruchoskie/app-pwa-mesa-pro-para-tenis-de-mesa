@@ -1,5 +1,6 @@
 import { h } from '../ui.js';
 import { itemTreino } from './treinos.js';
+import { itemCompeticao, proximas } from './competicoes.js';
 import { listar } from '../db.js';
 import { ultimoBackup } from '../backup.js';
 
@@ -7,6 +8,7 @@ export async function telaInicio() {
   const alunos = await listar('alunos');
   const nomes = new Map(alunos.map((a) => [a.id, a.nome]));
   const ultimos = (await listar('treinos')).sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm)).slice(0, 3);
+  const competicoes = (await proximas()).slice(0, 3);
   const semBackupRecente = alunos.length > 0 &&
     (!ultimoBackup() || Date.now() - new Date(ultimoBackup()) > 7 * 864e5);
   return {
@@ -16,6 +18,7 @@ export async function telaInicio() {
         h('strong', {}, alunos.length === 1 ? '1 aluno cadastrado' : `${alunos.length} alunos cadastrados`),
         h('div', { class: 'suave' }, 'Mesa e preparo físico no mesmo lugar.'),
       ),
+      competicoes.length > 0 && [h('h2', {}, 'Próximas competições'), h('ul', { class: 'lista' }, competicoes.map(itemCompeticao))],
       h('a', { class: 'botao', href: '#/treinos/novo' }, '+ Novo treino'),
       h('a', { class: 'botao secundario', href: '#/alunos/novo' }, '+ Novo aluno'),
       h('a', { class: 'botao secundario', href: '#/alunos' }, 'Ver alunos'),

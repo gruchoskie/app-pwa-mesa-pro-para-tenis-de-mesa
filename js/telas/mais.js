@@ -6,8 +6,8 @@ export function telaMais() {
   return {
     titulo: 'Mais',
     conteudo: h('div', {},
+      h('a', { class: 'botao', href: '#/competicoes' }, 'Competições'),
       h('a', { class: 'botao secundario', href: '#/backup' }, 'Backup dos dados'),
-      h('div', { class: 'vazio' }, 'Competições chegam na etapa 5.'),
     ),
   };
 }

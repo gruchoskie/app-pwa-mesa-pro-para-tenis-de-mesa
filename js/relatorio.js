@@ -1,11 +1,12 @@
 // Relatório do aluno em uma única folha A4, desenhado como imagem.
 import { FUNDAMENTOS, MEDIDAS, TESTES, serie, seriesDeTreino, formatar, porDataCrescente } from './evolucao.js';
 import { dataCurta, hoje } from './ui.js';
+import { retrospecto } from './competicao.js';
 
 const L = 1240, A = 1754, M = 80;
 const TINTA = '#12221f', SUAVE = '#55675f', MARCA = '#0b3b36', AZUL = '#2a78d6', TRILHO = '#e2e8e5';
 
-export async function imagemDoRelatorio(aluno, avaliacoes, registros) {
+export async function imagemDoRelatorio(aluno, avaliacoes, registros, jogos = []) {
   const canvas = document.createElement('canvas');
   canvas.width = L;
   canvas.height = A;
@@ -65,6 +66,7 @@ export async function imagemDoRelatorio(aluno, avaliacoes, registros) {
   const recentes = registros.filter((r) => r.data >= limite).length;
   y += 8;
   paragrafo(`Treinos registrados: ${registros.length} no total, ${recentes} nos últimos 30 dias. Avaliações: ${avaliacoes.length}.`, 1);
+  if (jogos.length) paragrafo(`Jogos registrados: ${retrospecto(jogos)}.`, 1);
 
   secao('Fundamentos (nota de 1 a 5)');
   for (const [chave, rotulo] of FUNDAMENTOS) {
