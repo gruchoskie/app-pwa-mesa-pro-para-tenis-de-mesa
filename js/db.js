@@ -1,9 +1,9 @@
 // Dados guardados no próprio aparelho (IndexedDB).
 const NOME = 'mesa-pro';
-const VERSAO = 1;
+const VERSAO = 2; // 2: pagamentos e configurações
 
-// Todas as coleções já existem desde a primeira versão, para o backup cobrir tudo.
-export const COLECOES = ['alunos', 'exercicios', 'treinos', 'registros', 'avaliacoes', 'competicoes', 'jogos'];
+// O backup percorre esta lista: toda coleção nova entra aqui e aumenta a VERSAO.
+export const COLECOES = ['alunos', 'exercicios', 'treinos', 'registros', 'avaliacoes', 'competicoes', 'jogos', 'pagamentos', 'config'];
 
 let conexao;
 function abrir() {

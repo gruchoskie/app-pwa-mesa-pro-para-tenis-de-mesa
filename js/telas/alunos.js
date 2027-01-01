@@ -3,6 +3,7 @@ import { listar, obter, salvar, excluir } from '../db.js';
 import { listaDoAluno } from './treinos.js';
 import { painelEvolucao } from './evolucao.js';
 import { painelJogos } from './competicoes.js';
+import { painelPagamentos } from './pagamentos.js';
 
 const MAOS = ['Destro', 'Canhoto'];
 const EMPUNHADURAS = ['Clássica', 'Caneta', 'Outra'];
@@ -92,8 +93,9 @@ export async function telaFicha(id, abaInicial = 'Dados') {
   const historico = await listaDoAluno(id);
   const evolucao = await painelEvolucao(id);
   const jogos = await painelJogos(id);
+  const pagamentos = await painelPagamentos(aluno);
   const dependentes = [];
-  for (const colecao of ['avaliacoes', 'registros', 'jogos']) {
+  for (const colecao of ['avaliacoes', 'registros', 'jogos', 'pagamentos']) {
     for (const item of await listar(colecao)) if (item.alunoId === id) dependentes.push([colecao, item.id]);
   }
 
@@ -108,7 +110,7 @@ export async function telaFicha(id, abaInicial = 'Dados') {
     h('button', {
       class: 'botao perigo', type: 'button',
       onclick: async () => {
-        const junto = treinos.length || dependentes.length ? ` Treinos (${treinos.length}), avaliações, registros e jogos serão excluídos junto.` : '';
+        const junto = treinos.length || dependentes.length ? ` Treinos (${treinos.length}), avaliações, registros, jogos e pagamentos serão excluídos junto.` : '';
         if (!confirm(`Excluir ${aluno.nome}?${junto} Essa ação não pode ser desfeita.`)) return;
         for (const t of treinos) await excluir('treinos', t.id);
         for (const [colecao, item] of dependentes) await excluir(colecao, item);
@@ -126,6 +128,7 @@ export async function telaFicha(id, abaInicial = 'Dados') {
     ['Treinos', () => historico],
     ['Evolução', () => evolucao],
     ['Jogos', () => jogos],
+    ['Pagamentos', () => pagamentos],
   ];
   const painel = h('div', { role: 'tabpanel' });
   const botoes = abas.map(([nome, montar]) => h('button', {

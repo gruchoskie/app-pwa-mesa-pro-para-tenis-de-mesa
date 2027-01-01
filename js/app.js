@@ -5,6 +5,7 @@ import { telaExercicios, telaExercicio, telaFormExercicio } from './telas/exerci
 import { telaTreinos, telaTreino, telaFormTreino, telaCopiarTreino } from './telas/treinos.js';
 import { telaFormAvaliacao, telaRegistro, telaRelatorio } from './telas/evolucao.js';
 import { telaCompeticoes, telaCompeticao, telaFormCompeticao, telaFormJogo } from './telas/competicoes.js';
+import { telaPagamentos, telaPagamento, telaMensalidade, telaPix } from './telas/pagamentos.js';
 import { telaMais, telaBackup } from './telas/mais.js';
 
 const rotas = [
@@ -37,6 +38,11 @@ const rotas = [
   [/^\/competicoes\/([^/]+)\/editar$/, 'mais', telaFormCompeticao],
   [/^\/competicoes\/([^/]+)\/jogo\/([^/]+)$/, 'mais', (competicaoId, alunoId) => telaFormJogo({ competicaoId, alunoId })],
   [/^\/competicoes\/([^/]+)$/, 'mais', telaCompeticao],
+  [/^\/alunos\/([^/]+)\/pagamentos$/, 'alunos', (id) => telaFicha(id, 'Pagamentos')],
+  [/^\/alunos\/([^/]+)\/mensalidade$/, 'alunos', telaMensalidade],
+  [/^\/pagamentos$/, 'mais', telaPagamentos],
+  [/^\/pagamentos\/pix$/, 'mais', telaPix],
+  [/^\/pagamentos\/([^/]+)\/([^/]+)$/, 'mais', telaPagamento],
   [/^\/mais$/, 'mais', telaMais],
   [/^\/backup$/, 'mais', telaBackup],
 ];

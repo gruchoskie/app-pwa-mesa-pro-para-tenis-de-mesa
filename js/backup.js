@@ -3,7 +3,7 @@ import { listarExercicios, esquecerExemplos } from './biblioteca.js';
 import { apagarRascunhos } from './rascunho.js';
 
 const CHAVE = 'mesa-pro:ultimo-backup';
-const FORMATO = 2; // 2: passou a incluir a biblioteca de exercícios
+const FORMATO = 3; // 2: biblioteca de exercícios. 3: pagamentos
 
 export const ultimoBackup = () => localStorage.getItem(CHAVE);
 

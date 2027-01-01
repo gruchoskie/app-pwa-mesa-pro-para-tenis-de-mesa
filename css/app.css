@@ -79,6 +79,7 @@ textarea { min-height: 96px; resize: vertical; }
   color: var(--texto); font: inherit; font-size: .85rem; cursor: pointer;
 }
 .abas button[aria-selected="true"] { background: var(--marca); color: #fff; border-color: var(--marca); font-weight: 700; }
+.abas[role="tablist"] { grid-template-columns: repeat(3, 1fr); }
 .abas.tres { grid-template-columns: repeat(3, 1fr); margin-top: 8px; }
 .abas button[aria-pressed="true"] { background: var(--marca); color: #fff; border-color: var(--marca); font-weight: 700; }
 dl { margin: 0; }
@@ -145,4 +146,5 @@ legend { font-weight: 700; padding: 0; }
 .dia.hoje { border: 2px solid var(--texto); }
 .dia.marcado { background: var(--acao); color: var(--acao-texto); font-weight: 700; }
 .marcar { display: flex; align-items: center; gap: 12px; min-height: 52px; margin: 0; }
+a.item.alerta { border-left: 6px solid var(--acao); }
 .marcar input { width: 28px; min-height: 28px; margin: 0; flex: none; }

@@ -6,6 +6,7 @@ export function telaMais() {
   return {
     titulo: 'Mais',
     conteudo: h('div', {},
+      h('a', { class: 'botao', href: '#/pagamentos' }, 'Pagamentos'),
       h('a', { class: 'botao', href: '#/competicoes' }, 'Competições'),
       h('a', { class: 'botao secundario', href: '#/backup' }, 'Backup dos dados'),
     ),
@@ -46,7 +47,10 @@ export async function telaBackup() {
         const novos = conteudo.dados.alunos?.length ?? 0;
         const pergunta = `Importar o backup de ${dataBR(conteudo.exportadoEm)} com ${novos} aluno(s)?\n\n` +
           `TODOS os dados atuais deste aparelho (${atuais} aluno(s)) serão substituídos.`;
-        if (!confirm(pergunta)) return;
+        const pagos = (await listar('pagamentos')).length;
+        const semPagamentos = !(conteudo.formato >= 3) && pagos
+          ? `\n\nEste backup é antigo e não tem pagamentos: os ${pagos} registro(s) atuais serão apagados.` : '';
+        if (!confirm(pergunta + semPagamentos)) return;
         await restaurar(conteudo);
         arquivo = await gerarArquivo();
         avisar('Backup importado.');
