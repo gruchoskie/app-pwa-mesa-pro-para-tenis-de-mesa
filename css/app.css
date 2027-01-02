@@ -102,7 +102,7 @@ button.item { width: 100%; text-align: left; font: inherit; cursor: pointer; }
 .mesa svg { display: block; width: 100%; max-width: 320px; height: auto; margin: var(--e2) auto; touch-action: manipulation; }
 .mesa rect[role="button"] { cursor: pointer; }
 summary { min-height: 56px; display: list-item; padding: var(--e2) 0; font-weight: 700; cursor: pointer; }
-.dupla { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e1); align-items: end; }
+.dupla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--e1); align-items: end; }
 .acoes { display: flex; gap: var(--e1); margin-top: var(--e2); }
 .mini {
   flex: 1; min-height: 56px; padding: var(--e1) var(--e05); border: 1px solid var(--borda); border-radius: var(--raio);
@@ -322,6 +322,18 @@ main > * > :nth-child(n+6) { animation-delay: .2s !important; }
 .dias { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e1); margin-top: var(--e1); }
 main fieldset:not(.cartao) > legend { width: auto; padding: 0; background: none; text-shadow: 0 0 8px var(--fundo), 0 0 4px var(--fundo), 0 0 2px var(--fundo); }
 .horarios { display: grid; gap: var(--e1); margin-top: var(--e1); }
-.horario { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--e2); }
+.horario { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--e2); }
 .horario span { width: fit-content; padding: var(--e05) var(--e1); border-radius: var(--raio); background: var(--vidro-forte); }
 .horario input { margin-top: 0; }
+
+/* iPhone: campos de hora e data têm largura própria e vazam da tela se não forem contidos. */
+input[type="time"], input[type="date"], input[type="month"] {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%;
+}
+input::-webkit-date-and-time-value { margin: 0; min-height: 24px; text-align: left; }
+/* No iPhone o campo de hora vazio fica em branco: mostra o que fazer. */
+.horario > div { position: relative; min-width: 0; }
+.horario > div.sem-hora::after {
+  content: "Escolher"; position: absolute; right: 48px; top: 50%; transform: translateY(-50%);
+  color: var(--suave); pointer-events: none;
+}

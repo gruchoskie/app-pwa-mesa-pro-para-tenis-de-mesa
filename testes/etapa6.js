@@ -109,6 +109,16 @@ const servidor = http.createServer((req, res) => {
   await p.getByRole('button', { name: 'Quinta' }).click();
   assert.strictEqual(await p.getByLabel('Horário de quinta').inputValue(), '18:30');
   await p.getByLabel('Horário de quinta').fill('07:00');
+  // Imita o iPhone, em que o campo de hora é mais largo que a coluna: nada pode vazar.
+  await p.setViewportSize({ width: 320, height: 700 });
+  const vaza = await p.locator('.horario input').evaluateAll((campos) => campos.map((c) => {
+    c.style.setProperty('padding-left', '160px');
+    const passou = c.getBoundingClientRect().right > document.querySelector('main form').getBoundingClientRect().right + 1;
+    c.style.removeProperty('padding-left');
+    return passou;
+  }));
+  assert.deepStrictEqual(vaza, [false, false]);
+  await p.setViewportSize(devices['Pixel 7'].viewport);
   await foto('dias');
   await p.getByRole('button', { name: 'Salvar', exact: true }).click();
   await p.getByText('Segunda 18:30, Quinta 07:00').waitFor();

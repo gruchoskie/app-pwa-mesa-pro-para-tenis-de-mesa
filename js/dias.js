@@ -13,8 +13,13 @@ export function seletorDias(marcados, horariosSalvos) {
     lista.replaceChildren(...DIAS.filter(([n]) => dias.has(n)).map(([n, nome]) => {
       const entrada = h('input', { type: 'time', 'aria-label': `Horário de ${nome.toLowerCase()}` });
       entrada.value = horarios[n] ?? '';
-      entrada.addEventListener('input', () => { horarios[n] = entrada.value; if (entrada.value) ultimo = entrada.value; });
-      return h('div', { class: 'horario' }, h('span', {}, nome), entrada);
+      const caixa = h('div', { class: entrada.value ? '' : 'sem-hora' }, entrada);
+      entrada.addEventListener('input', () => {
+        horarios[n] = entrada.value;
+        if (entrada.value) ultimo = entrada.value;
+        caixa.className = entrada.value ? '' : 'sem-hora';
+      });
+      return h('div', { class: 'horario' }, h('span', {}, nome), caixa);
     }));
   }
 
