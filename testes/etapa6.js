@@ -112,9 +112,9 @@ const servidor = http.createServer((req, res) => {
   // Imita o iPhone, em que o campo de hora é mais largo que a coluna: nada pode vazar.
   await p.setViewportSize({ width: 320, height: 700 });
   const vaza = await p.locator('.horario input').evaluateAll((campos) => campos.map((c) => {
-    c.style.setProperty('padding-left', '160px');
+    c.style.setProperty('width', '300px');
     const passou = c.getBoundingClientRect().right > document.querySelector('main form').getBoundingClientRect().right + 1;
-    c.style.removeProperty('padding-left');
+    c.style.removeProperty('width');
     return passou;
   }));
   assert.deepStrictEqual(vaza, [false, false]);
