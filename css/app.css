@@ -337,3 +337,15 @@ input::-webkit-date-and-time-value { margin: 0; min-height: 24px; text-align: le
   content: "Escolher"; position: absolute; right: 48px; top: 50%; transform: translateY(-50%);
   color: var(--suave); pointer-events: none;
 }
+
+/* Menu em pílula flutuante, solto das bordas. */
+.barra {
+  left: var(--e2); right: var(--e2); bottom: calc(var(--e1) + env(safe-area-inset-bottom));
+  max-width: 480px; margin: 0 auto; display: flex; gap: var(--e05); padding: var(--e05);
+  border: 1px solid var(--brilho); border-radius: 32px;
+  box-shadow: 0 16px 32px -8px rgb(0 0 0 / .35), inset 0 1px 0 var(--campo-luz);
+}
+/* Cada aba ocupa o espaço do seu nome: "Pagamentos" é mais largo que "Mais". */
+.barra a { flex: 1 1 auto; min-width: 0; min-height: 56px; border-radius: 32px; white-space: nowrap; }
+.aviso { bottom: calc(88px + env(safe-area-inset-bottom)); }
+@media (max-width: 359px) { .barra { left: var(--e1); right: var(--e1); } }
